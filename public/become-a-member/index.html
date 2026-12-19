@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Become a member | Tigray Community of Houston</title>
+  <link rel="icon" type="image/png" href="/community-logo-modern.png">
+  <link rel="stylesheet" href="/style.css?v=receipt">
+  <script src="/form.js?v=receipt" defer></script>
+  <script src="/navigation.js" defer></script>
+</head>
+<body id="top" tabindex="-1">
+  <button class="skip" type="button">Skip to content</button>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img class="brand-logo" src="/community-logo-modern.png" width="54" height="54" alt=""><span class="brand-name">Tigray Community of Houston</span></a>
+      <nav aria-label="Main navigation">
+        <a class="nav-home" href="/">Home</a><a href="/about">About</a><a href="/events">Events</a><a href="/news">News</a><a href="/resources/">Resources</a><a href="/contact">Get involved</a><a class="nav-contact" href="/become-a-member/" aria-current="page">Become a member</a>
+        <a class="button membership-fee" href="https://www.zeffy.com/en-US/donation-form/tigray-community-houstons-memberships">Pay Membership Fee</a>
+        <a class="button" href="https://www.zeffy.com/en-US/donation-form/make-a-difference-for-houston-tigray-community">Donate</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap membership" id="main" tabindex="-1">
+    <h1>Become a member</h1>
+    <div class="membership-actions">Already a member? <a class="button membership-fee" href="https://www.zeffy.com/en-US/donation-form/tigray-community-houstons-memberships">Pay Membership Fee</a></div>
+    <p>Complete this form to join the Tigray community in Houston and take part in local programs and cultural celebrations.</p>
+    <form action="/become-a-member/" method="post" data-async-form>
+        <fieldset><legend>Applicant information</legend><div class="form-row">
+          <label>First name (required)<input name="first_name" type="text" maxlength="80" required autocomplete="given-name"></label>
+          <label>Middle name<input name="middle_name" type="text" maxlength="80" autocomplete="additional-name"></label>
+          <label>Last name (required)<input name="last_name" type="text" maxlength="80" required autocomplete="family-name"></label>
+          <label>Gender<select name="gender"><option value="">Select an option</option><option>Male</option><option>Female</option><option>Nonbinary</option><option>Other</option><option>Prefer not to say</option></select></label>
+          <label>Marital status<select name="marital_status"><option value="">Select an option</option><option>Single</option><option>Married</option><option>Separated</option><option>Divorced</option><option>Widowed</option><option>Prefer not to say</option></select></label>
+        </div></fieldset>
+        <fieldset><legend>Address and contact</legend><div class="form-row">
+          <label>Street address (optional)<input name="street_address" type="text" maxlength="180" autocomplete="street-address"></label>
+          <label>City (required)<input name="city" type="text" maxlength="80" required autocomplete="address-level2"></label>
+          <label>State (required)<input name="state" type="text" maxlength="60" required autocomplete="address-level1"></label>
+          <label>ZIP code (required)<input name="zip" type="text" maxlength="10" required autocomplete="postal-code"></label>
+          <label>Cell phone (required)<input name="cell" type="tel" maxlength="32" required autocomplete="mobile tel"></label>
+          <label>Home phone<input name="home_phone" type="tel" maxlength="32" autocomplete="home tel"></label>
+          <label>Email<input name="email" type="email" maxlength="254" autocomplete="email"></label>
+        </div></fieldset>
+        <fieldset><legend>Spouse information (optional)</legend><div class="form-row">
+          <label>Spouse first name<input name="spouse_first_name" type="text" maxlength="80" autocomplete="section-spouse given-name"></label>
+          <label>Spouse middle name<input name="spouse_middle_name" type="text" maxlength="80" autocomplete="section-spouse additional-name"></label>
+          <label>Spouse last name<input name="spouse_last_name" type="text" maxlength="80" autocomplete="section-spouse family-name"></label>
+          <label>Spouse cell phone<input name="spouse_cell" type="tel" maxlength="32" autocomplete="section-spouse mobile tel"></label>
+          <label>Spouse email<input name="spouse_email" type="email" maxlength="254" autocomplete="section-spouse email"></label>
+        </div></fieldset>
+        <button class="button" type="submit">Submit application <span aria-hidden="true">↗</span></button>
+        <div id="form-status" role="status" tabindex="-1"></div>
+        <template id="membership-receipt">
+          <div class="receipt-mark" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 32 32" fill="none"><path d="M6 16l7 7L26 9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><span>Application received</span><h2>Thank you for applying!</h2>
+          <p>We appreciate your interest in the Tigray Community of Houston. An administrator will review your application.</p></div>
+        </template>
+    </form>
+  </main>
+  <footer>
+    <div class="wrap footer-inner">
+      <a class="brand" href="/"><img class="brand-logo" src="/community-logo-modern.png" width="54" height="54" alt=""><span class="brand-name">Tigray Community of Houston</span></a>
+      <nav class="quick-links" aria-label="Quick links">
+        <a href="/">Home</a>
+        <button type="button" class="quick-toggle" aria-controls="footer-pages" aria-expanded="false">Quick links</button>
+        <div id="footer-pages">
+          <a href="/about">About</a>
+          <a href="/events">Events</a>
+          <a href="/news">News</a>
+          <a href="/resources/">Resources</a>
+          <a href="/contact">Get involved</a>
+          <a href="/become-a-member/">Become a member</a>
+          <a class="footer-action" href="https://www.zeffy.com/en-US/donation-form/tigray-community-houstons-memberships">Pay Membership Fee</a>
+          <a class="footer-action" href="https://www.zeffy.com/en-US/donation-form/make-a-difference-for-houston-tigray-community">Donate</a>
+        </div>
+        <a class="back-top" href="#top"><span aria-hidden="true">&uarr;</span> Back to top</a>
+      </nav>
+      <nav class="social-links" aria-label="Social media">
+        <span class="follow-label">Follow us</span>
+        <a href="https://www.facebook.com/HoustonTigrayCommunity/"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#0866ff"/><path fill="white" d="M14 23.83V15h2.9l.5-3.5H14V9.4c0-1 .4-1.9 2-1.9h1.6V4.4c-.6-.1-1.6-.25-2.9-.25-3 0-4.7 1.8-4.7 5v2.35H7V15h3v8.83a12 12 0 0 0 4 0"/></svg>Facebook</a>
+        <a href="https://www.youtube.com/channel/UCCGpSs2CkiO-jKNolX11_IA"><svg aria-hidden="true" width="24" height="18" viewBox="0 0 24 18"><rect y="1" width="24" height="16" rx="5" fill="#ff0033"/><path fill="white" d="M10 5.5v7L16 9z"/></svg>YouTube</a>
+      </nav>
+    </div>
+    <p class="wrap footer-copyright">&copy; 2026 Tigray Community of Houston <span>All rights reserved.</span></p>
+  </footer>
+</body>
+</html>

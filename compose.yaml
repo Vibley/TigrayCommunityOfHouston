@@ -1,0 +1,19 @@
+name: tigray-community-of-houston
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: tigray_community
+      POSTGRES_USER: tigray
+      POSTGRES_PASSWORD: ${TIGRAY_DB_PASSWORD:?Set TIGRAY_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:55434:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tigray", "-d", "tigray_community"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+volumes:
+  postgres-data:

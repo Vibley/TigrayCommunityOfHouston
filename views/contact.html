@@ -1,0 +1,10 @@
+<section class="contact wrap" id="contact">
+      <div><p class="eyebrow">Get involved</p><h1>Let’s connect.</h1><p>Ask a question, learn about community programs, or tell us how you’d like to volunteer.</p></div>
+      <form id="contact-form" action="/contact" method="post" data-async-form>
+        <div class="form-row"><label>Name<input name="name" autocomplete="name" maxlength="100" required></label><label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label></div>
+        <label>Topic<select name="topic"><option>General question</option><option>Volunteering</option><option>Community programs</option></select></label>
+        <label>Message<textarea name="message" rows="4" maxlength="2000" required></textarea></label>
+        <button class="button" type="submit">Send message <span aria-hidden="true">↗</span></button>
+        <p id="form-status" role="status"></p>
+      </form>
+    </section>

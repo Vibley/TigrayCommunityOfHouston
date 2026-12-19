@@ -1,0 +1,23 @@
+[
+  {
+    "icon": "✺",
+    "title": "Culture & heritage",
+    "description": "Share Tigrayan traditions across generations, celebrate Ashenda, and commemorate Lekatit 11 (ለካቲት 11).",
+    "href": "/events",
+    "label": "Explore cultural events"
+  },
+  {
+    "icon": "❋",
+    "title": "Youth & families",
+    "description": "Help young people build friendships and connect with their heritage. Bring the family to the community picnic for barbecue and activities for all ages.",
+    "href": "/events",
+    "label": "Learn about the community picnic"
+  },
+  {
+    "icon": "✦",
+    "title": "Community support",
+    "description": "Welcome newcomers, connect with neighbors, and lend a hand through volunteering.",
+    "href": "/contact",
+    "label": "Get involved"
+  }
+]

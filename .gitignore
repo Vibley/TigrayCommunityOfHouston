@@ -1,0 +1,14 @@
+node_modules/
+.npm-cache/
+.env
+.env.*
+!.env.example
+.vercel/
+dist/
+*.dump
+*.pem
+
+.vercel
+.env*
+
+.local-security/

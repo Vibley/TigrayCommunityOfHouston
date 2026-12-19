@@ -1,0 +1,29 @@
+[
+  {
+    "id": "ashenda",
+    "heading": "Ashenda",
+    "summary": "Girls and young women lead the celebration with traditional songs, drumming, and dance.",
+    "body": "Ashenda is a cultural holiday celebrated in Tigray in August, after the two-week fasting period known as Filseta. The holiday takes its name from a tall grass, typically 80 to 90 centimeters long, that girls and young women wear around their waists over traditional clothing. They go through their neighborhoods in groups, playing drums and singing traditional songs.\n\nThe Tigray Community of Houston organizes a local Ashenda celebration, which has taken place in August or September in recent years.",
+    "image": "/community-celebration.jpg",
+    "alt": "Community members in traditional dress gather around a drummer.",
+    "hidden": false
+  },
+  {
+    "id": "community-picnic",
+    "heading": "Community picnic",
+    "summary": "Families and neighbors share barbecue, play games, and spend a day together outdoors.",
+    "body": "The community picnic usually takes place in May and has been held at Eldridge Park in Sugar Land. Children, families, and neighbors gather for barbecue and activities for all ages.",
+    "image": "/community-outdoor-gathering.jpg",
+    "alt": "Community members gather outdoors with Tigray flags.",
+    "hidden": false
+  },
+  {
+    "id": "lekatit-11",
+    "heading": "Lekatit 11 (ለካቲት 11)",
+    "summary": "Each February, we honor those who gave their lives for the Tigrayan people.",
+    "body": "Each February, the community observes Lekatit 11 in remembrance of those who gave their lives for the freedom, peace, and prosperity of the Tigrayan people. Event details will be posted here and on our Facebook page.",
+    "image": "/RGA06420.jpg",
+    "alt": "Five community members hold a Tigray flag.",
+    "hidden": false
+  }
+]

@@ -1,0 +1,50 @@
+[
+  {
+    "after": "grid",
+    "id": "kids-resources",
+    "heading": "Reading and learning for kids",
+    "body": "- [PBS Kids](https://pbskids.org/) — educational games and videos\n- [Storyline Online](https://storylineonline.net/) — read-aloud videos\n- [Starfall](https://www.starfall.com/) — reading and math activities\n- [ABCya](https://www.abcya.com/) — learning games by grade"
+  },
+  {
+    "after": "grid",
+    "id": "college-resources",
+    "heading": "College preparation",
+    "body": "- [College Board](https://satsuite.collegeboard.org/) — SAT and PSAT information and practice\n- [ACT](https://www.act.org/) — test information and preparation\n- [Khan Academy Digital SAT Prep](https://www.khanacademy.org/test-prep/digital-sat) — practice for SAT reading, writing, and math\n- [BigFuture](https://bigfuture.collegeboard.org/) — explore colleges, careers, and scholarships\n- [ApplyTexas](https://www.applytexas.org/) — apply to participating Texas colleges and universities\n- [Federal Student Aid](https://studentaid.gov/h/apply-for-aid/fafsa) — start or update the FAFSA"
+  },
+  {
+    "after": "grid",
+    "id": "job-resources",
+    "heading": "Jobs in Houston",
+    "body": "- [City of Houston careers](https://www.houstontx.gov/hr/careers.html)\n- [Houston job listings on Indeed](https://www.indeed.com/jobs?l=Houston%2C+TX)\n- [Gulf Coast Workforce Solutions](https://www.wrksolutions.com/job-seekers) — local job search, career coaching, and training resources\n- [Houston youth career development](https://houstontx.gov/education/career-development) — career and work opportunities for young people\n- [City of Houston summer jobs](https://www.houstontx.gov/hr/gyow/summer-jobs) — information about the city’s youth employment program"
+  },
+  {
+    "after": "grid",
+    "id": "healthcare-resources",
+    "heading": "HealthCare Links",
+    "body": "- [HealthCare.gov](https://www.healthcare.gov/get-coverage/) — compare Marketplace plans and apply for coverage\n- [Health coverage help in Texas](https://www.healthcare.gov/Texas/) — state consumer assistance and Medicaid contacts\n- [Harris Health financial assistance](https://www.harrishealth.org/access-care-hh/eligibility) — eligibility and application information\n- [HRSA Find a Health Center](https://findahealthcenter.hrsa.gov/) — search for community health centers by location\n- [Texas Medicaid and CHIP](https://www.hhs.texas.gov/services/health/medicaid-chip/medicaid-chip-programs-services/programs-children-adults-disabilities/programs-children-families) — coverage programs for children and families\n- [MedlinePlus](https://medlineplus.gov/) — health topics, medications, and medical tests from the National Library of Medicine"
+  },
+  {
+    "after": "grid",
+    "id": "immigration-resources",
+    "heading": "Immigration",
+    "body": "- [USCIS tools and resources](https://www.uscis.gov/tools/uscis-tools-and-resources) — forms, fees, and help finding authorized providers\n- [USCIS case status](https://www.uscis.gov/casestatus) — check the status of an application or petition\n- [USCIS Contact Center](https://www.uscis.gov/contactcenter/) — official help with case and filing questions"
+  },
+  {
+    "after": "grid",
+    "id": "local-assistance",
+    "heading": "Local Assistance",
+    "body": "- [211 Texas and United Way](https://unitedwayhouston.org/what-we-do/211-texas-united-way-helpline/) — referrals for food, housing, and utility assistance\n- [Houston Food Bank](https://www.houstonfoodbank.org/find-help/) — find food pantries and local food assistance"
+  },
+  {
+    "after": "grid",
+    "id": "digital-resources",
+    "heading": "Digital Skills",
+    "body": "### Coding and Online Safety for Kids\n\n- [ScratchJr](https://www.scratchjr.org/) — introductory coding for younger children\n- [Scratch](https://www.scratchfoundation.org/home) — create games and animations with coding blocks\n- [Code.org](https://code.org/en-US/students) — self-paced coding activities by age group\n- [Interland](https://beinternetawesome.withgoogle.com/en_us/interland) — games about online safety and privacy\n\n### Digital Skills for Adults\n\n- [DigitalLearn](https://www.digitallearn.org/) — computer, internet, and email basics\n- [LearnFree](https://www.learnfree.org/explore/microsoft-office-tutorials) — Microsoft Office tutorials\n- [Codecademy](https://www.codecademy.com/) — interactive coding lessons\n- [W3Schools](https://www.w3schools.com/) — web development tutorials"
+  },
+  {
+    "after": "grid",
+    "id": "ai-tools",
+    "heading": "AI Tools & Chatbots",
+    "body": "- [ChatGPT](https://chatgpt.com/) — Draft a letter, translate a message, or practice a new skill.\n- [Google Gemini](https://gemini.google.com/) — Explore a topic, brainstorm ideas, or plan a project.\n- [Microsoft Copilot](https://copilot.microsoft.com/) — Draft emails, organize tasks, or get help with everyday questions.\n- [Claude](https://claude.ai/) — Summarize long documents, improve writing, or compare ideas.\n- [Perplexity](https://www.perplexity.ai/) — Research questions and follow citations to the original sources.\n\n### Responsible AI Use\n\nAI tools can make mistakes. Verify important information with trusted sources. Avoid sharing sensitive personal, financial, or confidential information."
+  }
+]

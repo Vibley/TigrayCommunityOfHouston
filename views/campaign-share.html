@@ -1,0 +1,17 @@
+<section class="campaign-share" aria-labelledby="share-title">
+  <h2 id="share-title">Share This Campaign</h2>
+  <p>{{invitation}}</p>
+  <div class="share-options">
+    <a href="https://wa.me/?text={{shareText}}" target="_blank" rel="noopener noreferrer">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17a10 10 0 1 1 4 4l-6 1Z"/><path d="M8 7q-2 5 7 10l2-2-3-2-1 1-3-3 1-1-2-3Z"/></svg>WhatsApp</a>
+    <a href="https://www.facebook.com/sharer/sharer.php?u={{campaignUrl}}&amp;quote={{quote}}" target="_blank" rel="noopener noreferrer">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M14 22v-9h3l1-4h-4V7q0-2 2-2h2V2h-3q-5 0-5 5v2H7v4h3v9Z"/></svg>Facebook</a>
+    <a href="mailto:?subject=Support%20the%20Tigray%20Community%20of%20Houston&amp;body={{shareText}}">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>Email</a>
+    <button type="button" id="copy-campaign">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16q-2 0-2-2V5q0-2 2-2h9q2 0 2 2"/></svg>Copy Link</button>
+  </div>
+  <small role="status"></small>
+  <input hidden readonly aria-label="Zeffy donation campaign link" value="{{campaign}}">
+  <script src="/campaign-share.js" defer></script>
+</section>

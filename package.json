@@ -1,0 +1,48 @@
+{
+  "name": "tigray-community-of-houston",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:editor": "esbuild rich-editor.mjs --bundle --minify --outfile=public/visual-editor.js",
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "db:init": "node --env-file-if-exists=.env db/init.mjs",
+    "backup:local": "node --env-file=.env db/backup.mjs",
+    "backup:restore": "node --env-file=.env db/backup.mjs restore",
+    "backup:verify": "node --env-file=.env db/backup.mjs verify",
+    "backup:watch": "node --env-file=.env db/backup.mjs watch",
+    "backup:daily": "node --env-file=.env db/backup.mjs daily",
+    "check:admin": "node --env-file=.env check-admin.mjs",
+    "check:runtime": "node --env-file=.env db/check-runtime.mjs",
+    "check:security": "node --test local-security.test.mjs",
+    "build:vercel": "node cloud/build.mjs",
+    "cloud:inventory": "node --env-file-if-exists=.env cloud/migrate.mjs",
+    "check:cloud": "node --env-file-if-exists=.env cloud/check.mjs",
+    "check": "node --check community-app.mjs && node --check api/index.mjs && node --check server.mjs && node --check db/init.mjs && node --check admin.mjs && node --check public/dashboard.js && node --check posts.mjs && node --check pages.mjs && node --check public/page-editor.js",
+    "build:qr": "esbuild enrollment-qr.mjs --bundle --minify --outfile=public/enrollment-qr.js",
+    "dev": "docker compose up -d --wait && npm start"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "express": "^5.2.1",
+    "markdown-it": "^15.0.3",
+    "pg": "^8.16.3",
+    "prosemirror-commands": "^1.7.2",
+    "prosemirror-history": "^1.5.3",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-markdown": "^1.14.1",
+    "prosemirror-schema-list": "^1.6.1",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.44.3",
+    "sharp": "^0.35.6",
+    "prosemirror-model": "^1.25.13"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "playwright-core": "^1.66.0",
+    "qrcode-generator": "^2.0.4"
+  }
+}

@@ -1,0 +1,14 @@
+.env*
+*.dump
+*.pem
+.npm-cache/
+node_modules/
+dist/
+.git/
+
+.local-security/
+
+.vercel/
+docs/
+*.csv
+*.key

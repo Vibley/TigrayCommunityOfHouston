@@ -108,7 +108,8 @@ export function registerAdmin(app, pool, hosted=null) {
   api.get('/members.xlsx',async (req,res)=>{
     const {memberWorkbook}=await import('./member-export.mjs');
     const workbook=await memberWorkbook(await directoryRows());
-    res.set('Cache-Control','private, no-store').attachment('defter-members.xlsx').send(workbook);
+    const date=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Chicago'});
+    res.set('Cache-Control','private, no-store').attachment('TigrayCommunityMembers-'+date+'.xlsx').send(workbook);
   });
   api.get('/list/:section',async (req,res) => {
     if (hosted && req.params.section==='accounts') return res.sendStatus(404);

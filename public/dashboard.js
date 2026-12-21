@@ -251,7 +251,8 @@ function bindMemberDues(form,row) {
   function refreshDefault() {
     if (!automatic) return;
     const eligible=fields.status.value==='Active' && fields.member_since.value.slice(0,4)<=fields.dues_year.value;
-    const rate={single:120,married:180}[fields.marital_status.value.toLowerCase()];
+    const status=fields.marital_status.value.toLowerCase();
+    const rate=status==='married'?180:120;
     dues.value=eligible && rate?rate.toFixed(2):'';
   }
   for (const field of [fields.status,fields.member_since,fields.marital_status]) {
@@ -273,8 +274,8 @@ function memberEditor(row) {
     <label>Member since<input type="date" name="member_since" value="${esc(row.joined)}"></label></div>
     <input type="hidden" name="dues_year" value="${row.dues_year ?? currentDuesYear()}">
     <label>Membership dues for ${row.dues_year ?? currentDuesYear()} (USD)
-      <input type="number" name="dues_override" min="0" max="9999999.99" step="0.01" value="${row.balance==null?'':row.balance.toFixed(2)}" placeholder="No dues set">
-      <small>Clear the amount to restore the annual default ($120 single, $180 married). Enter 0 for no balance.</small>
+      <input type="number" name="dues_override" min="0" max="9999999.99" step="0.01" value="${row.id==='new'?'120.00':row.balance==null?'':row.balance.toFixed(2)}" placeholder="No dues set">
+      <small>Clear to restore the annual default ($180 married, $120 otherwise). Enter 0 for no dues.</small>
     </label>
     <label>Note<textarea name="note" maxlength="1000" rows="2">${esc(row.note)}</textarea></label>`:`<p>Application status &middot; ${esc(row.status)}</p>`}
     <div class="member-grid">${keys.map(key=>`<label>${key==='zip'?'ZIP code':key.replaceAll('_',' ')}
@@ -304,7 +305,7 @@ function submissionTable() {
       <option value="az">Name A–Z</option><option value="za">Name Z–A</option>
       <option value="newest">Newest members first</option><option value="oldest">Oldest members first</option>
     </select></label>`:''}</div>
-    ${section==='members'?`<small>Annual dues for ${rows[0]?.dues_year ?? currentDuesYear()}: $120 single, $180 married. Open a member to change the amount. A dash means no dues are set.</small>`:''}
+    ${section==='members'?`<small>Annual dues for ${rows[0]?.dues_year ?? currentDuesYear()} are $180 for married members and $120 for everyone else, including members with no marital status on file. A dash means no dues are set.</small>`:''}
     <div class="member-summary">
       <small id="member-count" role="status"></small>
       ${section==='members' ? `<div class="member-pages" role="group" aria-label="Member pages" hidden>
@@ -572,7 +573,7 @@ async function loadSection(signal) {
           <a class="button" href="/admin/members">Open member directory</a></li>
         <li><h3>Review the Excel file</h3>
           <p>Open the file in Downloads. Check contact details, membership dates, statuses, and current-year dues. Keep the column headings unchanged.</p>
-          <span class="defter-file"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8v6H8zM12 12v6M8 15h8"/></svg>defter-members.xlsx</span></li>
+          <span class="defter-file"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8v6H8zM12 12v6M8 15h8"/></svg>TigrayCommunityMembers-${new Date().toLocaleDateString('sv-SE',{timeZone:'America/Chicago'})}.xlsx</span></li>
         <li><h3>Import into Defter</h3>
           <p>Sign in and open <strong>Member Directory</strong>. Select <strong>Import from Excel</strong>, choose the file, and review the records before confirming.</p>
           <a class="button" href="https://defterna.com/login" target="_blank" rel="noopener noreferrer">Sign in to Defter ${navigationIcon('defter')}</a></li>

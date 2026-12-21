@@ -1,6 +1,7 @@
 import {auditRequests,activityRoutes,alertCount} from './activity.mjs';
 import {mediaLink,checkVideo,localVideos} from './media.mjs';
 import {registerMemberUpdates,listApplications,writeMember} from './membership.mjs';
+import {directoryMember,duesYear} from './membership-dues.mjs';
 import {presets,parsePermissions,canAccess} from './admin-access.mjs';
 import express from 'express';
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
@@ -74,7 +75,7 @@ export function registerAdmin(app, pool, hosted=null) {
     res.redirect(302,'/admin'+target+(params.size?'?'+params:''));
   });
   api.get(['/',...new Set(Object.values(redirects)),...Object.values(securityPaths),
-    '/staff-accounts/new','/members','/messages'],(_,res)=>res.sendFile(resolve(import.meta.dirname,'views/admin.html')));
+    '/staff-accounts/new','/members','/defter','/messages'],(_,res)=>res.sendFile(resolve(import.meta.dirname,'views/admin.html')));
   // Route editor data through the existing content permissions and audit handlers.
   api.use((req,res,next)=>{
     if (req.url.startsWith('/api/content/')) req.url=req.url.slice(4);
@@ -97,12 +98,22 @@ export function registerAdmin(app, pool, hosted=null) {
     news:`SELECT ${fields} FROM community_posts WHERE kind='news' ORDER BY id DESC`,
     accounts:'SELECT id,email,role,active,system_admin,permissions,xmin::text AS version FROM administrators ORDER BY system_admin DESC,email',
     messages:'SELECT * FROM contact_messages ORDER BY id DESC',
-    members:"SELECT id,status,first_name,middle_name,last_name,gender,marital_status,street_address,city,state,zip,cell,home_phone,email,spouse_first_name,spouse_middle_name,spouse_last_name,spouse_cell,spouse_email, note, member_since::text AS joined, xmin::text AS version FROM membership_applications WHERE status IN ('Active','Inactive') ORDER BY last_name,first_name,id",
+    members:"SELECT id,dues_by_year,status,first_name,middle_name,last_name,gender,marital_status,street_address,city,state,zip,cell,home_phone,email,spouse_first_name,spouse_middle_name,spouse_last_name,spouse_cell,spouse_email, note, member_since::text AS joined, xmin::text AS version FROM membership_applications WHERE status IN ('Active','Inactive') ORDER BY last_name,first_name,id",
 
   };
+  async function directoryRows() {
+    const year=duesYear();
+    return (await pool.query(queries.members)).rows.map(row=>directoryMember(row,year));
+  }
+  api.get('/members.xlsx',async (req,res)=>{
+    const {memberWorkbook}=await import('./member-export.mjs');
+    const workbook=await memberWorkbook(await directoryRows());
+    res.set('Cache-Control','private, no-store').attachment('defter-members.xlsx').send(workbook);
+  });
   api.get('/list/:section',async (req,res) => {
     if (hosted && req.params.section==='accounts') return res.sendStatus(404);
     if (req.params.section==='applications') return res.json(await listApplications(pool,req));
+    if (req.params.section==='members') return res.json(await directoryRows());
     if (!Object.hasOwn(queries,req.params.section)) return res.sendStatus(404);
     res.json((await pool.query(queries[req.params.section])).rows);
   });

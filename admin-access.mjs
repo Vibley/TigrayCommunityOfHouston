@@ -15,6 +15,7 @@ export function parsePermissions(value, role) {
 }
 
 export function canAccess(access,path,method) {
+  if (path==='/members.xlsx') return method==='GET' && access.includes('members');
   const video=path.match(/^\/videos\/(events|news|pages)(?:\/[a-f0-9-]{36})?$/);
   if (video) return access.includes(video[1]+'.edit');
   const list=path.match(/^\/list\/(events|news|applications|members|messages)$/);

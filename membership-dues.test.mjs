@@ -1,0 +1,17 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {directoryMember,duesYear} from './membership-dues.mjs';
+
+test('annual defaults do not accumulate or prorate',()=>{
+  const member={status:'Active',joined:'2017-02-01',marital_status:'Single'};
+  assert.equal(directoryMember(member,'2026').balance,120);
+  assert.equal(directoryMember({...member,joined:'2026-12-01',marital_status:'Married'},'2026').balance,180);
+  assert.equal(directoryMember({...member,status:'Inactive'},'2026').balance,null);
+  assert.equal(directoryMember({...member,marital_status:null},'2026').balance,null);
+});
+
+test('a zero override expires at midnight in Houston',()=>{
+  const member={status:'Active',marital_status:'Married',dues_by_year:{2026:0}};
+  assert.equal(directoryMember(member,duesYear(new Date('2027-01-01T05:59Z'))).balance,0);
+  assert.equal(directoryMember(member,duesYear(new Date('2027-01-01T06:00Z'))).balance,180);
+});

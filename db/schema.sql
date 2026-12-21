@@ -35,6 +35,7 @@ ALTER TABLE membership_applications ADD COLUMN IF NOT EXISTS status text NOT NUL
 
 ALTER TABLE membership_applications ALTER COLUMN street_address DROP NOT NULL;
 ALTER TABLE membership_applications ADD COLUMN IF NOT EXISTS member_since date;
+ALTER TABLE membership_applications ADD COLUMN IF NOT EXISTS dues_by_year jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE membership_applications ADD COLUMN IF NOT EXISTS note text;
 
 CREATE TABLE IF NOT EXISTS community_posts (

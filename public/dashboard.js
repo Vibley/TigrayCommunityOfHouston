@@ -94,6 +94,7 @@ async function start() {
   }
   identity.innerHTML = esc(user.email)+' <button id="'+(session.hosted?'logout':'logout-all')+'">Sign out</button>';
   for (const key of Object.keys(sections)) if (!can(key==='pages'?'pages.view':key)) delete sections[key];
+  if (can('members')) sections.defter='Defter';
   {
     const warning=document.createElement('small');
     warning.setAttribute('role','status');
@@ -240,6 +241,29 @@ function memberInput(key,value) {
   return `<input name="${key}" value="${esc(value)}" type="${key.endsWith('email')?'email':'text'}"
     ${['first_name','last_name','city','state','zip','cell'].includes(key)?'required':''}>`;
 }
+function currentDuesYear() {
+  return new Date().toLocaleDateString('en-US',{year:'numeric',timeZone:'America/Chicago'});
+}
+function bindMemberDues(form,row) {
+  const fields=form.elements;
+  const dues=fields.dues_override;
+  let automatic=row.dues_override==null;
+  function refreshDefault() {
+    if (!automatic) return;
+    const eligible=fields.status.value==='Active' && fields.member_since.value.slice(0,4)<=fields.dues_year.value;
+    const rate={single:120,married:180}[fields.marital_status.value.toLowerCase()];
+    dues.value=eligible && rate?rate.toFixed(2):'';
+  }
+  for (const field of [fields.status,fields.member_since,fields.marital_status]) {
+    field.addEventListener('change',refreshDefault);
+  }
+  dues.addEventListener('input',()=>{automatic=dues.value==='' && !dues.validity.badInput;});
+  dues.addEventListener('blur',refreshDefault);
+  // Saving unrelated edits must not turn an automatic rate into a staff override.
+  form.addEventListener('formdata',event=>{
+    if (automatic) event.formData.set('dues_override','');
+  });
+}
 function memberEditor(row) {
   const keys='first_name middle_name last_name gender marital_status street_address city state zip cell home_phone email spouse_first_name spouse_middle_name spouse_last_name spouse_cell spouse_email'.split(' ');
   if (section==='applications' && row.kind!=='Pending New') return matchingReview(row,keys);
@@ -247,6 +271,11 @@ function memberEditor(row) {
     <input type="hidden" name="version" value="${esc(row.version)}">
     ${section==='members'?`<div class="member-grid"><label>Status<select name="status">${statuses().map(value=>`<option ${value===row.status?'selected':''}>${value}</option>`).join('')}</select></label>
     <label>Member since<input type="date" name="member_since" value="${esc(row.joined)}"></label></div>
+    <input type="hidden" name="dues_year" value="${row.dues_year ?? currentDuesYear()}">
+    <label>Membership dues for ${row.dues_year ?? currentDuesYear()} (USD)
+      <input type="number" name="dues_override" min="0" max="9999999.99" step="0.01" value="${row.balance==null?'':row.balance.toFixed(2)}" placeholder="No dues set">
+      <small>Clear the amount to restore the annual default ($120 single, $180 married). Enter 0 for no balance.</small>
+    </label>
     <label>Note<textarea name="note" maxlength="1000" rows="2">${esc(row.note)}</textarea></label>`:`<p>Application status &middot; ${esc(row.status)}</p>`}
     <div class="member-grid">${keys.map(key=>`<label>${key==='zip'?'ZIP code':key.replaceAll('_',' ')}
       ${memberInput(key,row[key])}</label>`).join('')}</div>
@@ -266,7 +295,7 @@ function addressToggle(row,visible=false) {
 function submissionTable() {
   const messages = section==='messages';
   const labels = messages ? ['Sender','Received','Topic','Email','Message preview','Action']
-    : section==='members'?['Name','Phone','Email','Address','Member since','Marital status','Status','Note']
+    : section==='members'?['Name','Phone','Email','Address','Member since','Marital status','Status','Current-year dues','Note']
     : ['Applicant','Submitted','Cell phone','Email','City','Status','Action'];
   const action = messages ? 'Read message' : can('applications.edit')?'Review & edit':'View';
   return (messages?'':`<div class="member-grid"><label>Search<input id="member-search" type="search" placeholder="Name, phone or email"></label>
@@ -275,6 +304,7 @@ function submissionTable() {
       <option value="az">Name A–Z</option><option value="za">Name Z–A</option>
       <option value="newest">Newest members first</option><option value="oldest">Oldest members first</option>
     </select></label>`:''}</div>
+    ${section==='members'?`<small>Annual dues for ${rows[0]?.dues_year ?? currentDuesYear()}: $120 single, $180 married. Open a member to change the amount. A dash means no dues are set.</small>`:''}
     <div class="member-summary">
       <small id="member-count" role="status"></small>
       ${section==='members' ? `<div class="member-pages" role="group" aria-label="Member pages" hidden>
@@ -289,7 +319,7 @@ function submissionTable() {
       <tbody>${rows.map(row=>{
         const name = messages ? esc(row.name) : applicant(row);
         const cells = messages ? [submitted(row),row.topic,row.email,row.message.length>100 ? row.message.slice(0,100)+'…' : row.message]
-           : section==='members' ? [row.cell,row.email?.toLowerCase(),null,row.joined,row.marital_status,row.status,row.note]
+           : section==='members' ? [row.cell,row.email?.toLowerCase(),null,row.joined,row.marital_status,row.status,row.balance==null?null:'$'+row.balance.toFixed(2),row.note]
           : [submitted(row),row.cell,row.email,row.city,row.status==='Declined'?row.status:row.kind];
         const directory=section==='members';
         return `<tr ${directory?'class="member-row"':''}><th scope="row">${directory
@@ -416,6 +446,7 @@ async function render() {
 }
 function navigationIcon(key) {
   const paths={
+    defter:'M14 3h7v7M21 3 10 14M10 5H4v15h15v-6',
     security:'M12 3 3 6v6q0 6 9 10 9-4 9-10V6ZM8 12l3 3 5-6',
     applications:'M9 5H5v16h14V5h-4M9 3h6v4H9ZM8 14l3 3 5-6',
     members:'M12 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 20v-1a6 5 0 0 1 12 0v1M16 5a3.5 3.5 0 0 1 0 7m1 3q5 0 5 5',
@@ -434,7 +465,7 @@ const pageLabels={home:'Home',about:'About',celebrations:'Annual Celebrations',r
 const securityViews={all:'All activity',changes:'Member changes',staff:'Staff changes',sessions:'Sign-ins',alerts:'Unauthorized access'};
 const securityPaths={all:'security',changes:'security/member-changes',staff:'security/staff-changes',
   sessions:'security/sign-ins',alerts:'security/unauthorized-access'};
-const sectionPaths={events:'content/events',news:'content/news',pages:'content/home',
+const sectionPaths={defter:'defter',events:'content/events',news:'content/news',pages:'content/home',
   accounts:'staff-accounts',applications:'membership-applications',members:'members',messages:'messages',security:'security'};
 function currentPath() {
   return location.pathname.toLowerCase().replace(/^\/admin\/?/,'').replace(/\/$/,'');
@@ -527,6 +558,28 @@ async function loadSection(signal) {
   if (section==='security') screenArea.innerHTML='<div class="bar"><h1>'+securityViews[securityView()]+'</h1></div>';
   if (section==='security') return securityTable(signal);
   if (section==='pages') return pageEditor('',signal);
+  if (section==='defter') {
+    screenArea.innerHTML=`<section class="defter-guide">
+      <div class="defter-intro">
+        <img src="/defterna-mark-teal-gold.png" width="76" height="76" alt="">
+        <h1>What is Defter?</h1>
+        <p>Defter helps our community manage member records, track pledges and membership fees, record payments, and send reminders.</p>
+      </div>
+      <h2>How to transfer members to Defter</h2>
+      <ol>
+        <li><h3>Export the directory</h3>
+          <p>In the member directory, select <strong>Export all to Excel</strong>. The file includes all active and inactive members, even when filters are on.</p>
+          <a class="button" href="/admin/members">Open member directory</a></li>
+        <li><h3>Review the Excel file</h3>
+          <p>Open the file in Downloads. Check contact details, membership dates, statuses, and current-year dues. Keep the column headings unchanged.</p>
+          <span class="defter-file"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8v6H8zM12 12v6M8 15h8"/></svg>defter-members.xlsx</span></li>
+        <li><h3>Import into Defter</h3>
+          <p>Sign in and open <strong>Member Directory</strong>. Select <strong>Import from Excel</strong>, choose the file, and review the records before confirming.</p>
+          <a class="button" href="https://defterna.com/login" target="_blank" rel="noopener noreferrer">Sign in to Defter ${navigationIcon('defter')}</a></li>
+      </ol>
+    </section>`;
+    return;
+  }
   const result=await api('list/'+current,undefined,signal);
   if (signal.aborted) return;
   rows=result;
@@ -576,7 +629,8 @@ async function loadSection(signal) {
     return;
   }
   const add = !can(section+'.edit')?'':section==='members'?'<button class="button" id="add-member">Add member</button>':posts ? `<button class="button" id="new">+ New ${section==='events'?'event':'article'}</button>` : '';
-  screenArea.innerHTML = `<div class="bar"><h1>${sections[section]}</h1>${add}</div>` +
+  const download=section==='members'?'<a class="button" href="/admin/members.xlsx" download>Export all to Excel</a>':'';
+  screenArea.innerHTML = `<div class="bar"><h1>${sections[section]}</h1>${download}${add}</div>` +
     (!posts ? submissionTable() : rows.length ? rows.map(row=>{
       const time = (row.starts_at || row.published_at || '').replace('T',' ');
       return `<article class="bar"><div><strong>${esc(row.title)}</strong>
@@ -889,6 +943,7 @@ document.addEventListener('click',async e=>{
       const dialog = screenArea.querySelector('dialog');
       dialog.innerHTML = section==='messages' ? messageDetail(row) : `<div class="bar"><h2 id="submission-title">${row.id==="new"?"Add member":applicant(row)}</h2>
         <button id="close-application">Close</button></div>${memberEditor(row)}`;
+      if (section==='members') bindMemberDues(dialog.querySelector('form'),row);
       if (section!=='messages' && !can(section+'.edit')) {
         dialog.querySelectorAll('input,select').forEach(field=>field.disabled=true);
         dialog.querySelectorAll('form button:not([data-remove-member])').forEach(button=>button.remove());

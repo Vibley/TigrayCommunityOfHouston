@@ -1,4 +1,5 @@
 import express from 'express';
+import {duesYear} from './membership-dues.mjs';
 
 const fields = [
   { name: 'first_name', max: 80, required: true },
@@ -41,7 +42,7 @@ function validateMembership(req,res) {
 
 // Keep the snapshot and the write in the same transaction. Only local admin
 // requests have an audit writer. Never copy review history or request bodies.
-const trackedColumns='id::text AS id, '+columns+', status, member_since::text AS member_since, note, resolved';
+const trackedColumns='id::text AS id, '+columns+', status, member_since::text AS member_since, dues_by_year::text AS dues_by_year, note, resolved';
 async function snapshot(db,id) {
   if (id==='new') return null;
   return (await db.query('SELECT '+trackedColumns+' FROM membership_applications WHERE id=$1 FOR UPDATE',[id])).rows[0];
@@ -81,7 +82,11 @@ export function registerMemberUpdates(api,pool) {
     const values=validateMembership(req,res);
     if (!values) return;
     const {status,version,member_since}=req.body;
-    const {note}=req.body;
+    const {note,dues_override:amount,dues_year:year}=req.body;
+    if (amount!==undefined && (year!==duesYear() || typeof amount!=='string' ||
+        (amount!=='' && !/^\d{1,7}(?:\.\d{1,2})?$/.test(amount))))
+      return res.status(400).json({message:'Check the dues amount and refresh if the year changed.'});
+    const dues=amount===undefined?{}:{[year]:amount===''?null:Number(amount)};
     if (note!==undefined && (typeof note!=='string' || note.length>1000))
       return res.status(400).json({message:'Enter a note of up to 1,000 characters.'});
     const date=member_since || null;
@@ -92,8 +97,8 @@ export function registerMemberUpdates(api,pool) {
     const params=fields.map(({name})=>values[name] || null);
     if (req.params.id==='new' && ['Active','Inactive'].includes(status)) {
       await writeMember(pool,req,'Added member',
-        'INSERT INTO membership_applications ('+columns+',status,member_since,note) VALUES ('+placeholders+', $18, COALESCE($19::date,'+today+'), $20)',
-        [...params,status,date,note?.trim() || null]);
+        'INSERT INTO membership_applications ('+columns+',status,member_since,note,dues_by_year) VALUES ('+placeholders+', $18, COALESCE($19::date,'+today+'), $20, jsonb_strip_nulls($21::jsonb))',
+        [...params,status,date,note?.trim() || null,dues]);
       return res.status(201).json({ok:true});
     }
     if (!['Pending','Active','Inactive','Declined'].includes(status) ||
@@ -103,9 +108,10 @@ export function registerMemberUpdates(api,pool) {
     if (!allowed(req,'members.edit') || !['Active','Inactive'].includes(status)) return res.sendStatus(403);
     const result=await writeMember(pool,req,'Edited member',
       `UPDATE membership_applications SET (${columns}, status) = (${placeholders}, $18),
+         dues_by_year=jsonb_strip_nulls(dues_by_year || $23::jsonb),
          member_since=COALESCE($21::date,member_since), note=NULLIF(COALESCE($22::text,note),'')
        WHERE id=$19 AND xmin::text=$20 AND status IN ('Active','Inactive')`,
-      [...params,status,req.params.id,version,date,note?.trim()]);
+      [...params,status,req.params.id,version,date,note?.trim(),dues]);
     if (!result.rowCount) return res.status(409).json({message:'This record changed. Refresh before editing again.'});
     res.json({ok:true});
   });

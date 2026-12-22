@@ -105,11 +105,11 @@ export function registerAdmin(app, pool, hosted=null) {
     const year=duesYear();
     return (await pool.query(queries.members)).rows.map(row=>directoryMember(row,year));
   }
-  api.get('/members.xlsx',async (req,res)=>{
-    const {memberWorkbook}=await import('./member-export.mjs');
-    const workbook=await memberWorkbook(await directoryRows());
-    const date=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Chicago'});
-    res.set('Cache-Control','private, no-store').attachment('TigrayCommunityMembers-'+date+'.xlsx').send(workbook);
+  api.post('/members.xlsx',express.json({limit:'512kb'}),async (req,res)=>{
+    if (req.admin.system_admin!==true || req.admin.role!=='owner')
+      return res.status(403).json({message:'Only system administrators can export members.'});
+    const {exportDirectory}=await import('./member-export.mjs');
+    await exportDirectory(req,res,pool,directoryRows);
   });
   api.get('/list/:section',async (req,res) => {
     if (hosted && req.params.section==='accounts') return res.sendStatus(404);

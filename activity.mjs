@@ -4,7 +4,7 @@ export function auditRequests(api,pool,hosted=false) {
   api.use(async (req,res,next)=>{
     const path=req.path.toLowerCase().replace(/\/$/,'');
     if (path==='/session') return next();
-    const allowed=/^\/(login|verify|setup|activity(\/\d+)?|save|accounts(\/[a-f0-9-]+)?|members\/(new|\d+)|view\/(members|messages|applications)\/\d+|list\/(accounts|members|applications|messages|news|events)|remove\/(accounts|members|news|events)\/[a-f0-9-]+|content\/(home|about|celebrations|resources)|page-images|videos\/(news|events|pages))$/;
+    const allowed=/^\/(login|verify|setup|members\.xlsx|activity(\/\d+)?|save|accounts(\/[a-f0-9-]+)?|members\/(new|\d+)|view\/(members|messages|applications)\/\d+|list\/(accounts|members|applications|messages|news|events)|remove\/(accounts|members|news|events)\/[a-f0-9-]+|content\/(home|about|celebrations|resources)|page-images|videos\/(news|events|pages))$/;
     const action=req.method+' '+(allowed.test(path)?path:'other');
     const id=randomUUID();
     const signIn=action==='POST /login' || action==='POST /verify';
@@ -67,7 +67,7 @@ export function activityRoutes(api,pool,hosted=false) {
       sessions:hosted?"(action='POST /verify' OR (action='POST /login' AND status>=400))":"action IN ('POST /login','POST /verify')",
       alerts:"status IN (401,403) AND action NOT IN ('POST /login','POST /verify')"
     };
-    const filters={all:Object.values(categories).map(condition=>'('+condition+')').join(' OR '),...categories};
+    const filters={all:["(status=200 AND action LIKE 'POST /members.xlsx/%')",...Object.values(categories).map(condition=>'('+condition+')')].join(' OR '),...categories};
     const {tab='all',search='',result='',page='1',from='',until=''}=req.query;
     const validTime=value=>typeof value==='string' && (!value ||
       (value.length===24 && Number.isFinite(Date.parse(value)) && new Date(value).toISOString()===value));

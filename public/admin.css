@@ -312,6 +312,7 @@ dialog dt { margin:0; text-transform:capitalize }
   margin:0; gap:6px 10px; grid-template-columns:repeat(2,minmax(0,1fr));
 }
 :is(.applications-dialog,.members-dialog) label { gap:2px; font-size:13px; line-height:1.25 }
+.member-grid :is(input,select):focus,
 .members-dialog :is(input,select,textarea):focus {
   outline:2px solid var(--green);
   outline-offset:-2px;
@@ -335,6 +336,22 @@ dialog dt { margin:0; text-transform:capitalize }
 }
 .member-summary, .member-pages:not([hidden]) { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
 .member-summary { justify-content:space-between; margin-top:12px }
+.directory-actions { position:relative; margin-left:auto; font-size:.9rem }
+.directory-actions > div {
+  position:absolute; top:100%; right:0; z-index:5; width:min(245px,80vw);
+  background:white; border:1px solid #ddd5c6; border-radius:10px; padding:5px;
+  box-shadow:0 6px 18px #0002;
+}
+.directory-actions :is(a,button) {
+  display:block; box-sizing:border-box; width:100%; padding:10px; border:none;
+  text-align:left; color:var(--green); font:inherit; text-decoration:none;
+  border-radius:6px; background:none; box-shadow:none;
+}
+.directory-actions :is(a,button):hover { background:#f4efe3 }
+.member-import { width:min(580px,92vw); max-height:88dvh; overflow:auto }
+.member-import ul { max-height:28vh; overflow:auto; padding-left:24px }
+.member-import input { max-width:100% }
+.member-import [role=status] { font-weight:700 }
 .member-pages { font-size:.875rem }
 .member-pages button { border:1px solid #ddd1bb; border-radius:6px; padding:8px 12px; text-decoration:none; font-weight:650 }
 .member-pages button:enabled:hover { background:var(--paper) }
@@ -508,8 +525,9 @@ nav .section-menu:not(:has(a:hover,a:focus-visible)) a[aria-current] {
 .member-actions .button:hover { background:#405839 }
 .member-actions .button:active { box-shadow:none }
 .member-actions .button:disabled { opacity:.65 }
-.member-actions details { grid-column:3; justify-self:end; margin:0; padding:0; background:none; border:0; text-align:right }
-.member-actions summary { cursor:pointer; font-size:14px; color:#535748; padding:11px 2px }
+.member-actions details { grid-column:3; justify-self:end; margin:0 }
+.member-actions details, .directory-actions { padding:0; background:none; border:0; text-align:right }
+.member-actions summary, .directory-actions summary { cursor:pointer; font-size:14px; color:#535748; padding:11px 2px }
 .member-actions .danger { font-size:14px; min-height:40px }
 @media(max-width:560px) {
   .members-dialog .member-actions:not(:empty) { grid-template-columns:1fr; gap:2px }
@@ -563,3 +581,11 @@ body:has(.draft-preview[open]) { overflow:hidden }
   .action-confirmation[open] { animation: show-confirmation .18s ease-out }
   @keyframes show-confirmation { from { opacity: 0; transform: translateY(8px) } }
 }
+
+.member-export { width:min(510px,92vw); padding:24px; max-height:90dvh; overflow:auto }
+.member-export fieldset { border:1px solid #ddd5c6; border-radius:10px; margin:18px 0; padding:12px }
+.member-export legend { font-weight:700 }
+.member-export label { display:flex; align-items:center; gap:10px; margin:8px 0; font-size:15px }
+.member-export input { width:16px; height:16px; min-height:0; margin:0; padding:0; flex:none; accent-color:var(--green) }
+.member-export .bar { margin-top:20px }
+.member-export button:disabled { opacity:.5; cursor:not-allowed }

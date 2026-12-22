@@ -273,7 +273,7 @@ function memberEditor(row) {
     ${section==='members'?`<div class="member-grid"><label>Status<select name="status">${statuses().map(value=>`<option ${value===row.status?'selected':''}>${value}</option>`).join('')}</select></label>
     <label>Member since<input type="date" name="member_since" value="${esc(row.joined)}"></label></div>
     <input type="hidden" name="dues_year" value="${row.dues_year ?? currentDuesYear()}">
-    <label>Membership dues for ${row.dues_year ?? currentDuesYear()} (USD)
+    <label>Current-year dues (USD)
       <input type="number" name="dues_override" min="0" max="9999999.99" step="0.01" value="${row.id==='new'?'120.00':row.balance==null?'':row.balance.toFixed(2)}" placeholder="No dues set">
       <small>Clear to restore the annual default ($180 married, $120 otherwise). Enter 0 for no dues.</small>
     </label>
@@ -301,7 +301,12 @@ function submissionTable() {
   const action = messages ? 'Read message' : can('applications.edit')?'Review & edit':'View';
   return (messages?'':`<div class="member-grid"><label>Search<input id="member-search" type="search" placeholder="Name, phone or email"></label>
     <label>Status<select id="member-status"><option value="">All statuses</option>${statuses().map(v=>'<option>'+v+'</option>').join('')}</select></label>
-    ${section==='members'?`<label>Sort by<select id="member-sort">
+    ${section==='members'?`<label>Marital status<select id="member-marital-status">
+      <option value="">All marital statuses</option>
+      ${memberOptions.marital_status.map(value=>`<option>${value}</option>`).join('')}
+      <option value="missing">Not provided</option>
+    </select></label>
+    <label>Sort by<select id="member-sort">
       <option value="az">Name A–Z</option><option value="za">Name Z–A</option>
       <option value="newest">Newest members first</option><option value="oldest">Oldest members first</option>
     </select></label>`:''}</div>
@@ -312,7 +317,14 @@ function submissionTable() {
         <button type="button" id="previous-members">Previous</button>
         <span id="member-page"></span>
         <button type="button" id="next-members">Next</button>
-      </div>` : ''}
+      </div>
+      ${user.system_admin || can('members.edit')?`<details class="directory-actions">
+        <summary>More actions</summary>
+        <div>
+          ${user.system_admin?'<button type="button" id="export-members">Export to Excel</button>':''}
+          ${can('members.edit')?'<button type="button" id="import-members">Import from Excel</button>':''}
+        </div>
+      </details>`:''}` : ''}
     </div>`)+`<div class="application-table" tabindex="0" role="region" aria-label="${sections[section]}">
     <table aria-label="${sections[section]}">
       <thead><tr>${labels
@@ -331,6 +343,7 @@ function submissionTable() {
     </table></div><dialog class="${section}-dialog" aria-labelledby="submission-title"></dialog>`;
 }
 let directoryStatus='Active';
+let directoryMaritalStatus='';
 let directorySort='az';
 function compareMembers(a,b) {
   if (directorySort==='newest' || directorySort==='oldest') {
@@ -350,7 +363,10 @@ function filterMembers(page=1) {
     const row=rows[i];
     if (!row) return;
     const match=[row.first_name,row.middle_name,row.last_name,row.email,row.cell,row.home_phone].filter(Boolean).join(' ').toLowerCase().includes(term);
-    const included=match && (!status || status===(section==='applications' && row.status!=='Declined'?row.kind:row.status));
+    const maritalMatch=section!=='members' || !directoryMaritalStatus ||
+      directoryMaritalStatus===(row.marital_status?.trim() || 'missing');
+    const included=match && maritalMatch && (!status || status===(section==='applications' && row.status!=='Declined'?row.kind:row.status));
+    tr.toggleAttribute('data-matched',included);
     tr.hidden=!included || (section==='members' && Math.floor(count/membersPerPage)!==page-1);
     if (included) count++;
   });
@@ -569,7 +585,7 @@ async function loadSection(signal) {
       <h2>How to transfer members to Defter</h2>
       <ol>
         <li><h3>Export the directory</h3>
-          <p>In the member directory, select <strong>Export all to Excel</strong>. The file includes all active and inactive members, even when filters are on.</p>
+          <p>In the member directory, a system administrator can choose <strong>More actions ? Export to Excel</strong>. Select all members or only the filtered results.</p>
           <a class="button" href="/admin/members">Open member directory</a></li>
         <li><h3>Review the Excel file</h3>
           <p>Open the file in Downloads. Check contact details, membership dates, statuses, and current-year dues. Keep the column headings unchanged.</p>
@@ -630,8 +646,7 @@ async function loadSection(signal) {
     return;
   }
   const add = !can(section+'.edit')?'':section==='members'?'<button class="button" id="add-member">Add member</button>':posts ? `<button class="button" id="new">+ New ${section==='events'?'event':'article'}</button>` : '';
-  const download=section==='members'?'<a class="button" href="/admin/members.xlsx" download>Export all to Excel</a>':'';
-  screenArea.innerHTML = `<div class="bar"><h1>${sections[section]}</h1>${download}${add}</div>` +
+  screenArea.innerHTML = `<div class="bar"><h1>${sections[section]}</h1>${add}</div>` +
     (!posts ? submissionTable() : rows.length ? rows.map(row=>{
       const time = (row.starts_at || row.published_at || '').replace('T',' ');
       return `<article class="bar"><div><strong>${esc(row.title)}</strong>
@@ -643,6 +658,12 @@ async function loadSection(signal) {
     const select=document.querySelector('#member-status');
     if (section==='members') {
       select.value=directoryStatus;
+      const marital=document.querySelector('#member-marital-status');
+      marital.value=directoryMaritalStatus;
+      marital.addEventListener('change',()=>{
+        directoryMaritalStatus=marital.value;
+        filterMembers();
+      });
       const sort=document.querySelector('#member-sort');
       sort.value=directorySort;
       sort.addEventListener('change',()=>{
@@ -897,6 +918,8 @@ document.addEventListener('click',async e=>{
   }
   const {id,dataset}=e.target;
   try {
+    if (id==='export-members' && user.system_admin) return openMemberExport();
+    if (id==='import-members') return openMemberImport();
     if (dataset.resetAccess!==undefined) return updatePermissions(e.target);
     if (dataset.account && section==='accounts') {
       const row=rows.find(row=>row.id===dataset.account);
@@ -1187,8 +1210,8 @@ async function securityTable(signal) {
         if (button) showMemberChange(entries[Number(button.dataset.change)],signal);
       };
       find('tbody').innerHTML=entries.map((entry,index)=>{
-        const [,kind,target]=entry.action.split('/');
-        const label=entry.status===401 || entry.status===403 ? (['login','verify'].includes(kind)?'Sign in':'Unauthorized access') : kind==='accounts'?(target?'Change staff access':'Add staff account'):labels[kind] || 'Other request';
+        const [,kind,target,count]=entry.action.split('/');
+        const label=entry.status===401 || entry.status===403 ? (['login','verify'].includes(kind)?'Sign in':'Unauthorized access') : kind==='members.xlsx' ? `Exported ${count} members (${target})` : kind==='accounts'?(target?'Change staff access':'Add staff account'):labels[kind] || 'Other request';
         const memberChange=tab==='changes' || entry.kind || (entry.status<300 && /^POST \/(remove\/)?members\//.test(entry.action));
         const activity=memberChange?`<button data-change="${index}" aria-haspopup="dialog">${esc(entry.kind || label)}${entry.member?' &middot; '+esc(entry.member):''}</button>`:esc(label);
         return `<tr ${memberChange?'class="member-row"':''}><th scope="row">${esc(entry.actor || 'Unverified')}</th>
@@ -1207,4 +1230,153 @@ async function securityTable(signal) {
   find('#clear-dates').onclick=()=>{from.value=to.value='';load();};
   signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
   await load();
+}
+
+document.addEventListener('click',event=>{
+  const menu=document.querySelector('.directory-actions[open]');
+  if (menu && (!menu.contains(event.target) || event.target.closest('a,button'))) menu.open=false;
+});
+document.addEventListener('keydown',event=>{
+  const menu=document.querySelector('.directory-actions[open]');
+  if (menu && event.key==='Escape') {
+    menu.open=false;
+    menu.querySelector('summary').focus();
+  }
+});
+
+function openMemberImport() {
+  const dialog=document.createElement('dialog');
+  dialog.className='member-import';
+  dialog.setAttribute('aria-labelledby','import-heading');
+  dialog.innerHTML=`<h2 id="import-heading">Import from Excel</h2>
+    <p><a href="/TigrayCommunityMemberTemplate.xlsx?v=3" download>Download the blank template</a> and fill in up to 200 members. Keep the headings in order. The Defter export uses different columns.</p>
+    <p>An asterisk (*) marks required columns. Enter first name, last name, cell, city, state and ZIP. Format ZIP as text to keep leading zeros.</p>
+    <p>Use Active or Inactive and dates in YYYY-MM-DD format. Blank values default to Active and today. Leave current-year dues blank for the default, or enter an amount in USD. Enter 0 for no dues.</p>
+    <label>Excel workbook (.xlsx)<input type="file" accept=".xlsx"></label>
+    <p role="status">Review the rows before importing. Existing members stay unchanged.</p>
+    <ul hidden></ul>
+    <div class="bar"><button type="button">Close</button><button class="button" type="button" disabled>Import members</button></div>`;
+  const file=dialog.querySelector('input');
+  const [close,save]=dialog.querySelectorAll('button');
+  const status=dialog.querySelector('[role=status]');
+  const list=dialog.querySelector('ul');
+  let ready=[],busy=false;
+  function report(lines) {
+    list.hidden=!lines.length;
+    list.replaceChildren(...lines.map(text=>{
+      const li=document.createElement('li');
+      li.textContent=text;
+      return li;
+    }));
+  }
+  close.onclick=()=>dialog.close();
+  dialog.oncancel=e=>{if(busy)e.preventDefault()};
+  dialog.onclose=()=>dialog.remove();
+  file.onchange=async()=>{
+    const workbook=file.files[0];
+    save.disabled=true;
+    ready=[];
+    report([]);
+    if (!workbook || !/\.xlsx$/i.test(workbook.name) || workbook.size>2097152) {
+      status.textContent='Choose an .xlsx workbook up to 2 MB.';
+      return;
+    }
+    file.disabled=true;
+    status.textContent='Checking members…';
+    try {
+      const {readSheet,review}=await import('/member-import.js?v=3');
+      const sheet=await readSheet(workbook,{worker:false});
+      const existing=await api('list/members');
+      const result=review(sheet,existing,memberOptions.marital_status);
+      ready=result.ready;
+      status.textContent=ready.length+' ready to import · '+result.issues.length+' skipped';
+      report([...result.issues,...ready.map(({line,member:m})=>'Row '+line+' — '+[m.first_name,m.middle_name,m.last_name].filter(Boolean).join(' ')+' ('+m.status+')')]);
+      save.disabled=!ready.length;
+    } catch(err) {
+      status.textContent='Could not review this workbook. '+err.message;
+    } finally { file.disabled=false; }
+  };
+  save.onclick=async()=>{
+    busy=true;
+    file.disabled=close.disabled=save.disabled=true;
+    let imported=0;
+    const errors=[];
+    for (const {member,line} of ready) {
+      status.textContent='Saving row '+line+'…';
+      try {
+        const result=await api('members/new',JSON.stringify(member));
+        if (!result?.ok) throw Error('Check your session.');
+        imported++;
+      } catch(err) {
+        errors.push('Stopped at row '+line+'. '+err.message+' Check the directory before retrying the remaining rows.');
+        break;
+      }
+    }
+    busy=false;
+    close.disabled=false;
+    save.hidden=true;
+    status.textContent=imported+' of '+ready.length+' reviewed members imported.';
+    if (errors.length) report(errors);
+    if (section==='members') await render();
+  };
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+function openMemberExport() {
+  const ids=rows.filter((_,i)=>screenArea.querySelector('tbody').rows[i]?.hasAttribute('data-matched')).map(row=>String(row.id));
+  const total=rows.length;
+  const dialog=document.createElement('dialog');
+  dialog.className='member-export';
+  dialog.setAttribute('aria-labelledby','export-title');
+  dialog.innerHTML=`<h2 id="export-title">Export member directory</h2>
+    <p>This file contains private contact details, addresses, marital status and membership dues. Security activity records your account, the time and the number of members exported.</p>
+    <fieldset><legend>Members to export</legend>
+      <label><input type="radio" name="scope" value="filtered" checked>Filtered results across all pages (${ids.length})</label>
+      <label><input type="radio" name="scope" value="all">All active and inactive members (${total})</label>
+    </fieldset>
+    <label><input type="checkbox">I understand this file is confidential and will store it securely.</label>
+    <p role="alert"></p>
+    <div class="bar"><button type="button">Cancel</button><button type="button" class="button" disabled>Export to Excel</button></div>`;
+  const [cancel,save]=dialog.querySelectorAll('button');
+  const confirmed=dialog.querySelector('input[type=checkbox]');
+  const scope=()=>dialog.querySelector('input[name=scope]:checked').value;
+  let busy=false;
+  function update() {
+    save.disabled=busy || !confirmed.checked || !(scope()==='all'?total:ids.length);
+  }
+  dialog.onchange=update;
+  dialog.oncancel=e=>{if(busy)e.preventDefault()};
+  cancel.onclick=()=>dialog.close();
+  dialog.onclose=()=>dialog.remove();
+  save.onclick=async()=>{
+    const filtered=scope()==='filtered';
+    const body={scope:scope(),confirmed:confirmed.checked,count:filtered?ids.length:total};
+    if (filtered) body.ids=ids;
+    busy=true;
+    dialog.querySelectorAll('input,button').forEach(el=>el.disabled=true);
+    save.textContent='Preparing file…';
+    try {
+      const response=await fetch('/admin/members.xlsx',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const name=response.headers.get('content-disposition')?.match(/TigrayCommunityMembers-\d{4}-\d{2}-\d{2}\.xlsx/)?.[0];
+      if (!response.ok || !name) {
+        const problem=await response.json().catch(()=>null);
+        throw Error(problem?.message || 'Export failed. Refresh and try again.');
+      }
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(await response.blob());
+      link.download=name;
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      dialog.close();
+    } catch(err) {
+      dialog.querySelector('[role=alert]').textContent=err.message;
+      busy=false;
+      dialog.querySelectorAll('input,button').forEach(el=>el.disabled=false);
+      save.textContent='Export to Excel';
+      update();
+    }
+  };
+  document.body.append(dialog);
+  dialog.showModal();
 }

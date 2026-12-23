@@ -338,11 +338,10 @@ function submissionTable() {
         <span id="member-page"></span>
         <button type="button" id="next-members">Next</button>
       </div>
-      ${user.system_admin || can('members.edit')?`<details class="directory-actions">
+      ${can('members.edit')?`<details class="directory-actions">
         <summary>More actions</summary>
         <div>
-          ${user.system_admin?'<button type="button" id="export-members">Export to Excel</button>':''}
-          ${can('members.edit')?'<button type="button" id="import-members">Import from Excel</button>':''}
+          <button type="button" id="import-members">Import from Excel</button>
         </div>
       </details>`:''}` : ''}
     </div>`)+`<div class="application-table" tabindex="0" role="region" aria-label="${sections[section]}">
@@ -679,18 +678,7 @@ async function loadSection(signal) {
         <p>Defter helps our community manage member records, track pledges and membership fees, record payments, and send reminders.</p>
       </div>
       ${hosted && !(sync?.enabled??user.syncEnabled) ? `
-      <h2>How to transfer members to Defter using Excel</h2>
-      <ol>
-        <li><h3>Export the directory</h3>
-          <p>In the member directory, a system administrator can open <strong>More actions</strong> and choose <strong>Export to Excel</strong>. Select all members or only the filtered results.</p>
-          <a class="button" href="/admin/members">Open member directory</a></li>
-        <li><h3>Review the Excel file</h3>
-          <p>Open the file in Downloads. Check contact details, membership dates, statuses, and current-year dues. Keep the column headings unchanged.</p>
-          <span class="defter-file"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8v6H8zM12 12v6M8 15h8"/></svg>TigrayCommunityMembers-${new Date().toLocaleDateString('sv-SE',{timeZone:'America/Chicago'})}.xlsx</span></li>
-        <li><h3>Import into Defter</h3>
-          <p>Sign in and open <strong>Member Directory</strong>. Select <strong>Import from Excel</strong>, choose the file, and review the records before confirming.</p>
-          <a class="button" href="https://defterna.com/login" target="_blank" rel="noopener noreferrer">Sign in to Defter ${navigationIcon('defter')}</a></li>
-      </ol>` : `
+      <p>Automatic member sync is disabled. Contact a system administrator to enable it.</p>` : `
       <h2>How automatic member sync works</h2>
       <ol>
         <li><h3>Update the community directory</h3>
@@ -1032,7 +1020,6 @@ document.addEventListener('click',async e=>{
   }
   const {id,dataset}=e.target;
   try {
-    if (id==='export-members' && user.system_admin) return openMemberExport();
     if (id==='import-members') return openMemberImport();
     if (dataset.resetAccess!==undefined) return updatePermissions(e.target);
     if (dataset.account && section==='accounts') {
@@ -1363,7 +1350,7 @@ function openMemberImport() {
   dialog.className='member-import';
   dialog.setAttribute('aria-labelledby','import-heading');
   dialog.innerHTML=`<h2 id="import-heading">Import from Excel</h2>
-    <p><a href="/TigrayCommunityMemberTemplate.xlsx?v=3" download>Download the blank template</a> and fill in up to 200 members. Keep the headings in order. The Defter export uses different columns.</p>
+    <p><a href="/TigrayCommunityMemberTemplate.xlsx?v=3" download>Download the blank template</a> and fill in up to 200 members. Keep the headings in order.</p>
     <p>An asterisk (*) marks required columns. Enter first name, last name, cell, city, state and ZIP. Format ZIP as text to keep leading zeros.</p>
     <p>Use Active or Inactive and dates in YYYY-MM-DD format. Blank values default to Active and today. Leave current-year dues blank for the default, or enter an amount in USD. Enter 0 for no dues.</p>
     <label>Excel workbook (.xlsx)<input type="file" accept=".xlsx"></label>
@@ -1432,64 +1419,6 @@ function openMemberImport() {
     status.textContent=imported+' of '+ready.length+' reviewed members imported.';
     if (errors.length) report(errors);
     if (section==='members') await render();
-  };
-  document.body.append(dialog);
-  dialog.showModal();
-}
-
-function openMemberExport() {
-  const ids=rows.filter((_,i)=>screenArea.querySelector('tbody').rows[i]?.hasAttribute('data-matched')).map(row=>String(row.id));
-  const total=rows.length;
-  const dialog=document.createElement('dialog');
-  dialog.className='member-export';
-  dialog.setAttribute('aria-labelledby','export-title');
-  dialog.innerHTML=`<h2 id="export-title">Export member directory</h2>
-    <p>This file contains private contact details, addresses, marital status and membership dues. Security activity records your account, the time and the number of members exported.</p>
-    <fieldset><legend>Members to export</legend>
-      <label><input type="radio" name="scope" value="filtered" checked>Filtered results across all pages (${ids.length})</label>
-      <label><input type="radio" name="scope" value="all">All active and inactive members (${total})</label>
-    </fieldset>
-    <label><input type="checkbox">I understand this file is confidential and will store it securely.</label>
-    <p role="alert"></p>
-    <div class="bar"><button type="button">Cancel</button><button type="button" class="button" disabled>Export to Excel</button></div>`;
-  const [cancel,save]=dialog.querySelectorAll('button');
-  const confirmed=dialog.querySelector('input[type=checkbox]');
-  const scope=()=>dialog.querySelector('input[name=scope]:checked').value;
-  let busy=false;
-  function update() {
-    save.disabled=busy || !confirmed.checked || !(scope()==='all'?total:ids.length);
-  }
-  dialog.onchange=update;
-  dialog.oncancel=e=>{if(busy)e.preventDefault()};
-  cancel.onclick=()=>dialog.close();
-  dialog.onclose=()=>dialog.remove();
-  save.onclick=async()=>{
-    const filtered=scope()==='filtered';
-    const body={scope:scope(),confirmed:confirmed.checked,count:filtered?ids.length:total};
-    if (filtered) body.ids=ids;
-    busy=true;
-    dialog.querySelectorAll('input,button').forEach(el=>el.disabled=true);
-    save.textContent='Preparing file…';
-    try {
-      const response=await fetch('/admin/members.xlsx',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-      const name=response.headers.get('content-disposition')?.match(/TigrayCommunityMembers-\d{4}-\d{2}-\d{2}\.xlsx/)?.[0];
-      if (!response.ok || !name) {
-        const problem=await response.json().catch(()=>null);
-        throw Error(problem?.message || 'Export failed. Refresh and try again.');
-      }
-      const link=document.createElement('a');
-      link.href=URL.createObjectURL(await response.blob());
-      link.download=name;
-      link.click();
-      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
-      dialog.close();
-    } catch(err) {
-      dialog.querySelector('[role=alert]').textContent=err.message;
-      busy=false;
-      dialog.querySelectorAll('input,button').forEach(el=>el.disabled=false);
-      save.textContent='Export to Excel';
-      update();
-    }
   };
   document.body.append(dialog);
   dialog.showModal();

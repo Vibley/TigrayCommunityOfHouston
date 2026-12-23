@@ -107,12 +107,6 @@ export function registerAdmin(app, pool, hosted=null) {
     const year=duesYear();
     return (await pool.query(queries.members)).rows.map(row=>directoryMember(row,year));
   }
-  api.post('/members.xlsx',express.json({limit:'512kb'}),async (req,res)=>{
-    if (req.admin.system_admin!==true || req.admin.role!=='owner')
-      return res.status(403).json({message:'Only system administrators can export members.'});
-    const {exportDirectory}=await import('./member-export.mjs');
-    await exportDirectory(req,res,pool,directoryRows);
-  });
   api.get('/list/:section',async (req,res) => {
     if (hosted && req.params.section==='accounts') return res.sendStatus(404);
     if (req.params.section==='applications') return res.json(await listApplications(pool,req));

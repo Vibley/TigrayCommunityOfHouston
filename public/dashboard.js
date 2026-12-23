@@ -94,8 +94,10 @@ async function start() {
   }
   identity.innerHTML = `<details class="profile-menu">
     <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg>Account</summary>
-    <div><small>Signed in as</small><strong>${esc(user.email)}</strong>
-      <button id="${session.hosted?'logout':'logout-all'}">Sign out</button>
+    <div>
+      <span class="profile-initial" aria-hidden="true">${esc(Array.from(user.email)[0].toUpperCase())}</span>
+      <small>Signed in as</small><strong>${esc(user.email)}</strong>
+      <button id="${session.hosted?'logout':'logout-all'}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M10 12h11m-5-5 5 5-5 5"/></svg>Sign out</button>
     </div>
   </details>`;
   const profile=identity.querySelector('details');

@@ -15,9 +15,12 @@ export async function summary(db){
       count(*) FILTER(WHERE revision>delivered_revision AND problem IS NOT NULL)::int failed
     FROM defter_sync.directory`);
   const {rows:history}=await db.query('SELECT * FROM defter_sync.runs ORDER BY finished DESC LIMIT 10');
-  const {rows:issues}=await db.query(`SELECT source_id,problem FROM defter_sync.directory
+  const contact=`concat_ws(' ',m.first_name,nullif(m.middle_name,''),m.last_name) AS full_name,
+    coalesce(nullif(m.cell,''),m.home_phone) AS phone,m.email`;
+  const {rows:issues}=await db.query(`SELECT source_id,problem,${contact} FROM defter_sync.directory d
+    LEFT JOIN public.membership_applications m ON m.id=d.source_id AND m.status IN ('Active','Inactive')
     WHERE revision>delivered_revision AND problem IS NOT NULL ORDER BY source_id LIMIT 20`);
-  const {rows:shortPhones}=await db.query(`SELECT id FROM public.membership_applications
+  const {rows:shortPhones}=await db.query(`SELECT id,${contact} FROM public.membership_applications m
     WHERE status IN ('Active','Inactive') AND trim(coalesce(nullif(cell,''),home_phone)) NOT LIKE '+%'
     AND length(regexp_replace(coalesce(nullif(cell,''),home_phone),'[^0-9]','','g')) BETWEEN 1 AND 9
     ORDER BY id LIMIT 20`);

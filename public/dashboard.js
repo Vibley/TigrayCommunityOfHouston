@@ -596,7 +596,11 @@ function showSync(panel,state,signal){
   panel.innerHTML=`<div class="bar"><h2>Member sync</h2>
     <button class="button" type="button">Sync Now</button></div>
     <dl>${['synced','pending','failed'].map(key=>`<div><dt>${key}</dt><dd>${state[key]}</dd></div>`).join('')}</dl>
-    <p role="status"></p><div class="sync-issues"></div>
+    <p role="status"></p>
+    <section class="sync-issues" aria-labelledby="review-title" hidden>
+      <h2 id="review-title">Members needing review</h2>
+      <div></div>
+    </section>
     <details><summary>Recent sync history</summary><div class="sync-history"></div></details>`;
   const button=panel.querySelector('button');
   const details=panel.querySelector('details');
@@ -606,8 +610,21 @@ function showSync(panel,state,signal){
     message.textContent=latest?'Last run: '+format(latest.finished)+' Chicago time'+
       (latest.sent+latest.failed===0?' · No pending changes.':` · ${latest.sent} sent, ${latest.failed} failed.`):'No runs recorded yet.';
     panel.querySelectorAll('dd').forEach((el,i)=>el.textContent=next[['synced','pending','failed'][i]]);
-    panel.querySelector('.sync-issues').innerHTML=next.issues.map(item=>`<p>Member #${esc(item.source_id)} &middot; ${reasons[item.problem]}</p>`).join('')+
-      (next.shortPhones||[]).map(item=>`<p>Member #${esc(item.id)} &middot; Phone number too short to sync. Correct it in the community directory.</p>`).join('');
+    const card=panel.querySelector('.sync-issues');
+    const reviews=new Map();
+    function flag(item,reason){
+      const key=String(item.source_id??item.id);
+      if(!reviews.has(key))reviews.set(key,{item,messages:[]});
+      reviews.get(key).messages.push(reason);
+    }
+    for(const item of next.issues)flag(item,reasons[item.problem]||'Check member details.');
+    for(const item of next.shortPhones||[])flag(item,'Phone number too short to sync. Correct it in the community directory.');
+    card.querySelector('div').innerHTML=Array.from(reviews.values(),({item,messages})=>{
+      const contact=[item.phone,item.email].filter(Boolean).join(' · ');
+      return `<p><strong>${esc(item.full_name||'Directory record unavailable')}</strong>
+        ${contact?`<span>${esc(contact)}</span>`:''}<br>${esc(messages.join(' '))}</p>`;
+    }).join('');
+    card.hidden=reviews.size===0;
     panel.querySelector('.sync-history').innerHTML=history(next.history);
   }
   update(state);

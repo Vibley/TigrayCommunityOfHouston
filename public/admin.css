@@ -3,6 +3,13 @@
 .sync-panel dt { font-size:.8rem; text-transform:capitalize; color:#505546 }
 .sync-panel dd { margin:0; font-size:1.4rem; font-weight:700 }
 .sync-panel details { padding:12px; font-size:.875rem }
+.sync-panel .sync-issues { margin:16px 0; padding:16px; background:#fff9e8; border:1px solid #ead9ac; border-left:4px solid #daa52b; border-radius:12px }
+.sync-panel .sync-issues h2 { margin:0 0 6px; font:700 1rem/1.4 var(--font-body); color:#604610 }
+.sync-panel .sync-issues p { margin:0; padding-top:8px; font-size:.9rem }
+.sync-panel .sync-issues p+p { margin-top:8px; border-top:1px solid #eadfbe }
+.sync-issues strong { margin-right:8px; white-space:nowrap; color:var(--green) }
+.sync-issues :is(strong,span) { white-space:normal; overflow-wrap:anywhere }
+.sync-issues span { display:inline-block; max-width:100%; color:#555440 }
 .sync-scroll { overflow-x:auto; margin-top:12px; border:1px solid #e3d9c4; border-radius:8px }
 .sync-scroll table { width:100%; border-collapse:collapse; white-space:nowrap; font-variant-numeric:tabular-nums }
 .sync-scroll th { background:var(--green); color:white }

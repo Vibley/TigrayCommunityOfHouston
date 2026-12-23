@@ -92,7 +92,25 @@ async function start() {
       ${session.setup?credentials('setup','Create account'):credentials('login','Sign in')}</div>`;
     return;
   }
-  identity.innerHTML = esc(user.email)+' <button id="'+(session.hosted?'logout':'logout-all')+'">Sign out</button>';
+  identity.innerHTML = `<details class="profile-menu">
+    <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg>Account</summary>
+    <div><small>Signed in as</small><strong>${esc(user.email)}</strong>
+      <button id="${session.hosted?'logout':'logout-all'}">Sign out</button>
+    </div>
+  </details>`;
+  const profile=identity.querySelector('details');
+  document.addEventListener('click',event=>{
+    if (!profile.contains(event.target)) profile.open=false;
+  });
+  profile.addEventListener('focusout',event=>{
+    if (event.relatedTarget && !profile.contains(event.relatedTarget)) profile.open=false;
+  });
+  profile.addEventListener('keydown',event=>{
+    if (event.key==='Escape' && profile.open) {
+      profile.open=false;
+      profile.querySelector('summary').focus();
+    }
+  });
   for (const key of Object.keys(sections)) if (!can(key==='pages'?'pages.view':key)) delete sections[key];
   if (can('members')) sections.defter='Defter';
   {

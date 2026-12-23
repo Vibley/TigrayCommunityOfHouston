@@ -45,6 +45,29 @@ header { background:var(--green); color:white; padding:18px 0 }
 }
 header .brand { font-size:.875rem }
 #identity { justify-content:flex-end; margin-left:auto; max-width:100%; overflow-wrap:anywhere }
+.bar .brand { min-width:0 }
+#identity > small { order:-1; max-width:36ch }
+.profile-menu { position:relative; font-size:.875rem; background:transparent; border:0; padding:0; margin:0 }
+.profile-menu summary {
+  display:flex; align-items:center; gap:8px; padding:10px 13px; cursor:pointer;
+  border:1px solid #ffffff55; border-radius:24px; font-weight:600;
+}
+.profile-menu summary::-webkit-details-marker { display:none }
+.profile-menu summary::after { content:""; width:6px; height:6px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); margin:-3px 2px 0 }
+.profile-menu[open] summary::after { transform:rotate(225deg); margin-top:3px }
+.profile-menu summary:hover,.profile-menu[open] summary { background:#ffffff18 }
+.profile-menu > div {
+  position:absolute; right:0; top:calc(100% + 8px); z-index:100;
+  width:min(300px,90vw); padding:16px; border-radius:12px; border:1px solid #e3d9c4;
+  color:var(--green); background:#fffdf7; box-shadow:0 8px 24px #18201229;
+}
+.profile-menu strong { display:block; margin:4px 0 14px }
+.profile-menu button { width:100%; padding:10px; border-radius:6px; background:#f1ecdf; text-decoration:none; font-weight:600 }
+.profile-menu button:hover { background:#fbd66a }
+@media (max-width:540px) {
+  .bar .brand { flex:auto; width:calc(100% - 144px) }
+  .bar .brand-logo { width:34px; height:34px }
+}
 @media(min-width:981px) {
   #screen { --page-title-size:1.625rem; --section-title-size:1.3125rem; --card-title-size:1.125rem }
 }

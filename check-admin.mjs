@@ -68,7 +68,11 @@ try {
     await fill('email',email);
     await fill('password',password);
     await click(action);
+    const account=page.locator('.profile-menu summary');
+    await account.click();
     await page.locator('#logout-all').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('#logout-all').waitFor({state:'hidden'});
     assert.equal(await page.locator('[name=code],#setup-qr').count(),0);
   }
   assert.equal((await fetch(base+'/admin/list/messages')).status,401);

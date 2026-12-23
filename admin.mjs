@@ -1,6 +1,7 @@
 import {auditRequests,activityRoutes,alertCount} from './activity.mjs';
 import {mediaLink,checkVideo,localVideos} from './media.mjs';
 import {registerMemberUpdates,listApplications,writeMember} from './membership.mjs';
+import {registerSync} from './defter-admin.mjs';
 import {directoryMember,duesYear} from './membership-dues.mjs';
 import {presets,parsePermissions,canAccess} from './admin-access.mjs';
 import express from 'express';
@@ -93,6 +94,7 @@ export function registerAdmin(app, pool, hosted=null) {
   };
   pageRoutes(api,pool,express,reject,savePhoto,photos);
   registerMemberUpdates(api,pool);
+  registerSync(app,api,pool,hosted);
   const queries = {
     events:`SELECT ${fields} FROM community_posts WHERE kind='events' ORDER BY starts_at DESC`,
     news:`SELECT ${fields} FROM community_posts WHERE kind='news' ORDER BY id DESC`,

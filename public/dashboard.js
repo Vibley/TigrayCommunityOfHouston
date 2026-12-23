@@ -583,6 +583,63 @@ function renderNavigation() {
   nav.querySelector('[data-activity-tabs] summary')?.insertAdjacentHTML('beforeend',
     '<span data-security-alerts title="Alerts in the last 15 minutes" aria-hidden="true">'+(recentAlerts?' ('+recentAlerts+')':'')+'</span>');
 }
+function showSync(panel,state,signal){
+  const format=date=>new Date(date).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'medium',timeZone:'America/Chicago'});
+  const history=rows=>rows.length?`<div class="sync-scroll"><table aria-label="Recent sync history">
+    <thead><tr><th>Date &amp; time (Chicago)</th><th>Trigger</th><th>Sent</th><th>Failed</th><th>Status</th></tr></thead>
+    <tbody>${rows.map(run=>{
+      const status=run.failed?(run.sent?'Partial':'Failed'):run.sent?'Success':'Up to date';
+      return `<tr><td>${format(run.finished)}</td><td>${run.kind==='manual'?'Manual':'Automatic'}</td>
+        <td>${run.sent}</td><td>${run.failed}</td><td><span data-status="${status}">${status}</span></td></tr>`;
+    }).join('')}</tbody></table></div>`:'<p>No activity yet.</p>';
+  const reasons={duplicate:'Possible duplicate. Check the Defter directory.',invalid:'Check member details.',unavailable:'Delivery failed. Will retry.'};
+  panel.innerHTML=`<div class="bar"><h2>Member sync</h2>
+    <button class="button" type="button">Sync Now</button></div>
+    <dl>${['synced','pending','failed'].map(key=>`<div><dt>${key}</dt><dd>${state[key]}</dd></div>`).join('')}</dl>
+    <p role="status"></p><div class="sync-issues"></div>
+    <details><summary>Recent sync history</summary><div class="sync-history"></div></details>`;
+  const button=panel.querySelector('button');
+  const details=panel.querySelector('details');
+  const message=panel.querySelector('[role=status]');
+  function update(next){
+    const latest=next.history[0];
+    message.textContent=latest?'Last run: '+format(latest.finished)+' Chicago time'+
+      (latest.sent+latest.failed===0?' · No pending changes.':` · ${latest.sent} sent, ${latest.failed} failed.`):'No runs recorded yet.';
+    panel.querySelectorAll('dd').forEach((el,i)=>el.textContent=next[['synced','pending','failed'][i]]);
+    panel.querySelector('.sync-issues').innerHTML=next.issues.map(item=>`<p>Member #${esc(item.source_id)} &middot; ${reasons[item.problem]}</p>`).join('')+
+      (next.shortPhones||[]).map(item=>`<p>Member #${esc(item.id)} &middot; Phone number too short to sync. Correct it in the community directory.</p>`).join('');
+    panel.querySelector('.sync-history').innerHTML=history(next.history);
+  }
+  update(state);
+  let version=0;
+  async function refresh(){
+    if(button.disabled||signal.aborted)return;
+    const request=++version;
+    try{
+      const next=await api('defter-sync',null,signal);
+      if(request===version&&next?.enabled)update(next);
+    }catch(e){if(!signal.aborted&&request===version)message.textContent='Could not refresh history. '+e.message;}
+  }
+  details.ontoggle=()=>{if(details.open)refresh();};
+  window.addEventListener('focus',refresh,{signal});
+  button.onclick=async()=>{
+    version++;
+    button.disabled=true;
+    button.textContent='Syncing…';
+    try{
+      const next=await api('defter-sync',new URLSearchParams());
+      if(!next.enabled)throw Error('Sync is disabled.');
+      update(next);
+      details.open=true;
+    }catch(e){
+      message.textContent=e.message;
+    }finally{
+      button.disabled=false;
+      button.textContent='Sync Now';
+    }
+  };
+}
+
 async function loadSection(signal) {
   const path=currentPath();
   const key=Object.keys(sectionPaths).find(key=>sectionPaths[key]===path)
@@ -596,16 +653,19 @@ async function loadSection(signal) {
   if (section==='security') return securityTable(signal);
   if (section==='pages') return pageEditor('',signal);
   if (section==='defter') {
+    const sync=user.system_admin&&user.role==='owner'?await api('defter-sync',null,signal):null;
+    if(signal.aborted)return;
     screenArea.innerHTML=`<section class="defter-guide">
       <div class="defter-intro">
         <img src="/defterna-mark-teal-gold.png" width="76" height="76" alt="">
         <h1>What is Defter?</h1>
         <p>Defter helps our community manage member records, track pledges and membership fees, record payments, and send reminders.</p>
       </div>
-      <h2>How to transfer members to Defter</h2>
+      ${hosted && !(sync?.enabled??user.syncEnabled) ? `
+      <h2>How to transfer members to Defter using Excel</h2>
       <ol>
         <li><h3>Export the directory</h3>
-          <p>In the member directory, a system administrator can choose <strong>More actions ? Export to Excel</strong>. Select all members or only the filtered results.</p>
+          <p>In the member directory, a system administrator can open <strong>More actions</strong> and choose <strong>Export to Excel</strong>. Select all members or only the filtered results.</p>
           <a class="button" href="/admin/members">Open member directory</a></li>
         <li><h3>Review the Excel file</h3>
           <p>Open the file in Downloads. Check contact details, membership dates, statuses, and current-year dues. Keep the column headings unchanged.</p>
@@ -613,8 +673,25 @@ async function loadSection(signal) {
         <li><h3>Import into Defter</h3>
           <p>Sign in and open <strong>Member Directory</strong>. Select <strong>Import from Excel</strong>, choose the file, and review the records before confirming.</p>
           <a class="button" href="https://defterna.com/login" target="_blank" rel="noopener noreferrer">Sign in to Defter ${navigationIcon('defter')}</a></li>
-      </ol>
+      </ol>` : `
+      <h2>How automatic member sync works</h2>
+      <ol>
+        <li><h3>Update the community directory</h3>
+          <p>Add or edit members here. New applications sync only after approval. Changes made in Defter won’t update the community directory.</p>
+          <a class="button" href="/admin/members">Open member directory</a></li>
+        <li><h3>Let Defter sync</h3>
+          <p>The sync service checks ${hosted?'every five minutes':'every 15 seconds while running'} for changes to contact details, membership status and annual dues. System administrators can use Sync Now to send pending changes immediately.</p></li>
+        <li><h3>Check the member in Defter</h3>
+          <p>Open the Houston Tigray Community workspace and refresh Member Directory. Members removed here become inactive in Defter, keeping their payment history intact.</p>
+          <a class="button" href="${hosted?'https://defterna.com/login':'http://127.0.0.1:3003/'}" target="_blank" rel="noopener noreferrer">Open Defter ${navigationIcon('defter')}</a></li>
+      </ol>`}
+      <div class="sync-panel" hidden></div>
     </section>`;
+    if(sync?.enabled){
+      const panel=screenArea.querySelector('.sync-panel');
+      panel.hidden=false;
+      showSync(panel,sync,signal);
+    }
     return;
   }
   const result=await api('list/'+current,undefined,signal);

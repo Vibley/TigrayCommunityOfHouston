@@ -7,6 +7,11 @@
     "node": ">=22"
   },
   "scripts": {
+    "defter:sync": "node --env-file=.env db/defter-sync.mjs",
+    "defter:watch": "node --env-file=.env db/defter-sync.mjs --watch",
+    "defter:preview": "node --env-file=.env db/defter-preview.mjs",
+    "defter:check-reset": "node --env-file=.env db/defter-preview.mjs --check-reset",
+    "defter:check": "node --env-file=.env --test db/defter.test.mjs",
     "build:editor": "esbuild rich-editor.mjs --bundle --minify --outfile=public/visual-editor.js",
     "start": "node --env-file-if-exists=.env server.mjs",
     "db:init": "node --env-file-if-exists=.env db/init.mjs",

@@ -164,6 +164,8 @@ export function cloudServices(env,db,request=fetch) {
     const concurrent=!!req.admin && !!(await db.query(`SELECT 1 FROM dashboard_sessions
       WHERE staff_id=$1 AND digest<>$2 AND least(idle_until,expires_at)>now() LIMIT 1`,
       [req.admin.id,digest(req.accessToken)])).rowCount;
+    if(req.admin && env.VERCEL_ENV==='production' && !req.admin.system_admin)
+      req.admin.syncEnabled=!!(await db.query('SELECT enabled FROM defter_sync.settings')).rows[0]?.enabled;
     res.json({hosted:true,setup:false,admin:req.admin,expires:req.expires,concurrent,
       alerts:await alertCount(req,db),access:req.access,presets:req.admin?.role==='owner'?presets:undefined});
   });

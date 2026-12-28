@@ -73,11 +73,12 @@ function card(post, full, standalone=false) {
   const detail = full ? '<div class="post-body">' + markdown.render(remaining) + '</div>'
     : '<a class="text-link preview-link" href="' + path + '">' +
       (event ? 'View details' : 'Read more') + ' →</a>';
-  return `<article id="${id}" data-path="${path}">${image}
+  const leftFlyer = image && full && event && post.photo_position === 'left';
+  return `<article id="${id}" data-path="${path}">${image}${leftFlyer ? '<div class="event-copy">' : ''}
     <time datetime="${date.toISOString()}">${label}${event ? ' CT' : ''}</time>
     ${headline}
     ${event ? '<strong>' + escape(post.location) + '</strong>' : ''}
-    <p>${escape(post.summary)}</p>${detail}${media}</article>`;
+    <p>${escape(post.summary)}</p>${detail}${media}${leftFlyer ? '</div>' : ''}</article>`;
 }
 
 import MarkdownIt from 'markdown-it';

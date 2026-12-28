@@ -911,6 +911,11 @@ function editor(row={}) {
     </fieldset>`:''}
     ${row.has_photo?'<label class="check"><input type="checkbox" name="remove"> Remove current image</label>':''}
     <label>${row.has_photo?'Replace image':'Image or flyer'} (optional)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG or WebP up to ${photoLimit/1048576} MB</small></label>
+    ${event?`<label>Flyer position<select name="photo_position">
+      <option value="right">Right of text</option>
+      <option value="left" ${row.photo_position==='left'?'selected':''}>Left of text</option>
+      <option value="top" ${row.photo_position==='top'?'selected':''}>Centered above text</option>
+    </select><small>On narrow screens the flyer always appears above the text.</small></label>`:''}
     ${input('photo_alt','Photo description (optional)','text',false)}
     ${publicationPanel({post:row})}
     </form>`;

@@ -40,8 +40,10 @@ function card(post, full, standalone=false) {
     timeZone: 'America/Chicago', dateStyle: 'medium', timeStyle: event ? 'short' : undefined
   });
   const url = post.has_photo ? '/media/' + post.id : post.image_url;
+  const placement = full && event && ['left','top'].includes(post.photo_position)
+    ? ' data-position="' + post.photo_position + '"' : '';
   const image = /^(https:\/\/|\/[a-z0-9])/i.test(url)
-    ? '<img loading="lazy" alt="' + escape(post.photo_alt || '') + '" src="' + escape(url) + '">' : '';
+    ? '<img' + placement + ' loading="lazy" alt="' + escape(post.photo_alt || '') + '" src="' + escape(url) + '">' : '';
   const id = 'post-' + post.id;
   const path = postPath(post);
   const heading=standalone?'h1':event?'h3':'h2';
@@ -85,7 +87,7 @@ export const published = "published_at <= now() AND (kind <> 'events' OR COALESC
 
 async function loadPosts(pool,kind,limit,postId) {
   const {rows}=await pool.query(`
-    SELECT id,kind,title,summary,body,image_url,photo IS NOT NULL AS has_photo,photo_alt,
+    SELECT id,kind,title,summary,body,image_url,photo IS NOT NULL AS has_photo,photo_alt,photo_position,
       published_at,starts_at,location,video_id,facebook_url,facebook_label FROM community_posts WHERE kind = $1 AND ${published}
     AND ($3::bigint IS NULL OR id = $3)
     ORDER BY ${kind==='events'?'starts_at ASC':'published_at DESC'}, id DESC

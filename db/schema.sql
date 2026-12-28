@@ -55,6 +55,8 @@ CREATE TABLE IF NOT EXISTS community_posts (
 
 ALTER TABLE community_posts ADD COLUMN IF NOT EXISTS photo bytea;
 ALTER TABLE community_posts ADD COLUMN IF NOT EXISTS photo_alt text;
+ALTER TABLE community_posts ADD COLUMN IF NOT EXISTS photo_position text NOT NULL DEFAULT 'right'
+  CHECK (photo_position IN ('right','left','top'));
 ALTER TABLE community_posts ADD COLUMN IF NOT EXISTS facebook_url text;
 ALTER TABLE community_posts ADD COLUMN IF NOT EXISTS facebook_label text;
 ALTER TABLE community_posts ADD COLUMN IF NOT EXISTS video_id uuid;

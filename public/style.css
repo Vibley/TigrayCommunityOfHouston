@@ -224,6 +224,20 @@ main.resources > h1, main.membership > h1,
   margin: 0 0 16px clamp(16px, 2vw, 30px);
   border-radius: 9px;
 }
+@media (min-width:701px) {
+  .events-directory .post-list article > img[data-position="left"] {
+    float:left;
+    margin:0 clamp(16px, 2vw, 30px) 16px 0;
+  }
+  .events-directory .post-list article > img[data-position="top"] {
+    display:block;
+    float:none;
+    width:min(100%, 760px);
+    height:auto;
+    max-height:none;
+    margin:0 auto 24px;
+  }
+}
 @media (max-width:700px) {
   .story-lead img, .events-directory .post-list article > img {
     float:none; width:100%; height:auto; max-height:none; margin:0 0 18px;

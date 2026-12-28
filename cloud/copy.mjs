@@ -3,7 +3,7 @@ import {seedPages} from '../pages.mjs';
 const columns={
   site_pages:'name live draft publish_at version',
   page_images:'id photo created_at',
-  community_posts:'id kind title summary body image_url published_at starts_at ends_at location photo photo_alt facebook_url facebook_label',
+  community_posts:'id kind title summary body image_url published_at starts_at ends_at location photo photo_alt photo_position facebook_url facebook_label',
   contact_messages:'id name email topic message created_at',
   membership_applications:'id first_name middle_name last_name gender marital_status street_address city state zip cell home_phone email spouse_first_name spouse_middle_name spouse_last_name spouse_cell spouse_email membership_fee payment_method status member_since dues_by_year created_at'
 };

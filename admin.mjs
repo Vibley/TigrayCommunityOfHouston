@@ -15,7 +15,7 @@ const derive = promisify(scrypt);
 const random = () => randomBytes(32).toString('hex');
 const reject = message => { throw Object.assign(new Error(message), { userError: true }); };
 const hash = (password, salt) => derive(password, salt, 64, { N: 32768, maxmem: 64 * 1024 ** 2 });
-const fields = `id,kind,title,summary,body,location,photo_alt,video_id,facebook_url,facebook_label,photo IS NOT NULL AS has_photo,
+const fields = `id,kind,title,summary,body,location,photo_alt,photo_position,video_id,facebook_url,facebook_label,photo IS NOT NULL AS has_photo,
   to_char(starts_at AT TIME ZONE 'America/Chicago','YYYY-MM-DD"T"HH24:MI') AS starts_at,
   to_char(ends_at AT TIME ZONE 'America/Chicago','YYYY-MM-DD"T"HH24:MI') AS ends_at,
   to_char(published_at AT TIME ZONE 'America/Chicago','YYYY-MM-DD"T"HH24:MI') AS published_at,
@@ -167,21 +167,23 @@ export function registerAdmin(app, pool, hosted=null) {
     const id = get('id') || null;
     const values = [kind,get('title'),get('summary'),get('body'),event?get('location'):null,
       event?get('starts_at'):null,event?get('ends_at')||null:null,get('published_at')||null,custom?'schedule':mode,photo,get('photo_alt'),supplied?link:null,supplied?label:null,video];
+    const position = event && data.has('photo_position') ? get('photo_position') : null;
+    if (position !== null && !['left','right','top'].includes(position)) reject('Invalid flyer position.');
     const local = n => '$'+n+"::timestamp AT TIME ZONE 'America/Chicago'";
     const publish = `CASE $9::text WHEN 'now' THEN now() WHEN 'schedule' THEN ${local(8)}
       WHEN 'keep' THEN ${id ? 'published_at' : 'NULL'} ELSE NULL END`;
     if (mode==='schedule' && !(await pool.query("SELECT $1::timestamp AT TIME ZONE 'America/Chicago' > now() AS future",[values[7]])).rows[0].future) reject('Schedule publication for a future time.');
     if (id) {
       const result = await pool.query(`UPDATE community_posts SET title=$2,summary=$3,body=$4,location=$5,
-        starts_at=${local(6)},ends_at=${local(7)},published_at=${publish},photo_alt=$11,
+        starts_at=${local(6)},ends_at=${local(7)},published_at=${publish},photo_alt=$11,photo_position=coalesce($18,photo_position),
         facebook_url=coalesce($12,facebook_url),facebook_label=coalesce($13,facebook_label),
         video_id=CASE WHEN $17 THEN $14 ELSE video_id END,
         photo=CASE WHEN $16 THEN NULL ELSE coalesce($10,photo) END WHERE id=$15 AND kind=$1`,
-        [...values,id,!!get('remove') && !photo,!hosted && data.has('video_id')]);
+        [...values,id,!!get('remove') && !photo,!hosted && data.has('video_id'),position]);
       if (!result.rowCount) reject('Post no longer exists.');
     } else {
-      await pool.query(`INSERT INTO community_posts(kind,title,summary,body,location,starts_at,ends_at,published_at,photo,photo_alt,facebook_url,facebook_label,video_id)
-        VALUES ($1,$2,$3,$4,$5,${local(6)},${local(7)},${publish},$10,$11,$12,$13,$14)`,values);
+      await pool.query(`INSERT INTO community_posts(kind,title,summary,body,location,starts_at,ends_at,published_at,photo,photo_alt,facebook_url,facebook_label,video_id,photo_position)
+        VALUES ($1,$2,$3,$4,$5,${local(6)},${local(7)},${publish},$10,$11,$12,$13,$14,$15)`,[...values,position ?? 'right']);
     }
     res.json({ok:true});
   });

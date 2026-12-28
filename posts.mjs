@@ -64,7 +64,7 @@ function card(post, full, standalone=false) {
         <div>
           <time datetime="${date.toISOString()}">${label}</time>
           ${headline}
-          <p>${escape(post.summary)}</p>
+          <p>${renderInline(post.summary)}</p>
         </div>
       </div>
       <div class="post-body">${markdown.render(remaining)}</div>${media}
@@ -78,11 +78,11 @@ function card(post, full, standalone=false) {
     <time datetime="${date.toISOString()}">${label}${event ? ' CT' : ''}</time>
     ${headline}
     ${event ? '<strong>' + escape(post.location) + '</strong>' : ''}
-    <p>${escape(post.summary)}</p>${detail}${media}${leftFlyer ? '</div>' : ''}</article>`;
+    <p>${renderInline(post.summary)}</p>${detail}${media}${leftFlyer ? '</div>' : ''}</article>`;
 }
 
-import MarkdownIt from 'markdown-it';
-const markdown = new MarkdownIt({ breaks: true }).disable('image');
+import {markdown,renderInline} from './post-markdown.mjs';
+
 
 export const published = "published_at <= now() AND (kind <> 'events' OR COALESCE(ends_at, starts_at) > now())";
 

@@ -1,3 +1,4 @@
+import {plainSummary} from './post-markdown.mjs';
 import {assignPostSlugs, postPath, published} from './posts.mjs';
 
 const origin='https://tigraycommunityhouston.org';
@@ -34,7 +35,7 @@ const absolute=path=>new URL(path,origin).href;
 
 export function withMetadata(html,path,post) {
   const url=absolute(post ? postPath(post) : path);
-  const [title,description]=post ? [post.title+' | '+name,post.summary] : pages[path];
+  const [title,description]=post ? [post.title+' | '+name,plainSummary(post.summary)] : pages[path];
   const tags=[
     `<title>${escape(title)}</title>`,
     `<meta name="description" content="${escape(description)}">`,

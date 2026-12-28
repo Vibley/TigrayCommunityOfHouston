@@ -900,9 +900,10 @@ function editor(row={}) {
     <input type="hidden" name="kind" value="${section}"><input type="hidden" name="id" value="${row.id||''}">
     ${input('title','Title')}
     ${event ? input('location','Location')+input('starts_at','Starts · Houston time','datetime-local')+input('ends_at','Ends (optional) · Houston time','datetime-local',false):''}
-    <label>Homepage summary<textarea name="summary" rows="3" required>${esc(row.summary)}</textarea></label>
-    <label>${event?'Event details':'Full article'}<textarea name="body" rows="9" required>${esc(row.body)}</textarea>
-    <small>Use **bold**, *italic*, [link text](https://example.org) or start a line with - for a list.</small></label>
+    <div class="rich-field"><strong>Homepage summary</strong><textarea aria-label="Homepage summary" name="summary" rows="3" required>${esc(row.summary)}</textarea></div>
+    <div class="rich-field"><strong>${event?'Event details':'Full article'}</strong>
+      <textarea aria-label="${event?'Event details':'Full article'}" name="body" rows="9" required>${esc(row.body)}</textarea>
+    </div>
     ${!hosted?mediaFields(row.video_id,row.facebook_url,row.facebook_label):event?`<fieldset><legend>Facebook button (optional)</legend>
       <label>Facebook link<input type="url" name="facebook_url" maxlength="2048" placeholder="https://www.facebook.com/…" value="${esc(row.facebook_url)}"></label>
       <label>Button text<input name="facebook_label" maxlength="100" placeholder="Watch on Facebook" value="${esc(row.facebook_label)}"></label>
@@ -923,6 +924,12 @@ function editor(row={}) {
   const form=screenArea.querySelector('form');
   form.addEventListener('input',markChanged);
   form.addEventListener('change',markChanged);
+  loadEditor().then(()=>{
+    if (!form.isConnected) return;
+    const summary=visualEditor(form.elements.summary);
+    const body=visualEditor(form.elements.body,true);
+    disposePage=()=>{summary();body();};
+  }).catch(error);
   if (!hosted) bindMedia(screenArea,section,markChanged);
   else if (event) screenArea.querySelector('[data-clear-facebook]').onclick=({currentTarget})=>{
     const fields=currentTarget.form.elements;

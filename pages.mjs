@@ -1,19 +1,9 @@
 import {mediaMarkup,mediaLink,checkVideo} from './media.mjs';
 import { readFile } from 'node:fs/promises';
-import {paragraphAlignment} from './paragraph-alignment.mjs';
-import MarkdownIt from 'markdown-it';
+import {markdown,renderInline} from './post-markdown.mjs';
 import {randomUUID} from 'node:crypto';
 import {listing} from './posts.mjs';
 
-const markdown = new MarkdownIt({ breaks: true }).disable('image').use(paragraphAlignment);
-function renderInline(value) {
-  if (!/(?:^|\n\n)\{justify\}(?:\s|$)/.test(value)) return markdown.renderInline(value);
-  return value.split(/\n{2,}/).map(part=>{
-    const aligned=/^\{justify\}(?: |$)/.test(part);
-    const text=markdown.renderInline(aligned ? part.slice('{justify} '.length) : part);
-    return '<span class="inline-paragraph'+(aligned?' justified':'')+'">'+text+'</span>';
-  }).join('');
-}
 const field = /<!--edit:([\w-]+):([^:]+):(\w+)-->([\s\S]*?)<!--end-->/g;
 const slot = /<!--after:([\w-]+)-->/g;
 const sectionStyles={standard:'Standard Card',highlighted:'Highlighted Card',plain:'Plain Section'};

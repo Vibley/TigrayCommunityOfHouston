@@ -192,7 +192,7 @@ main.resources > h1, main.membership > h1,
 .posts article { overflow-wrap: anywhere; min-width: 0; scroll-margin-top: 24px; }
 .posts img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 5px; margin-bottom: 16px; }
 .posts time { display: block; margin-bottom: 10px; font-size: .9rem; }
-.posts strong { display: block; margin-top: 10px; }
+.posts article > strong, .posts .event-copy > strong { display: block; margin-top: 10px; }
 .post-list { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; margin-block:20px; }
 .post-list article { display:flow-root; }
 .event-copy > :last-child, .post-list article > :last-child, .post-list .post-body > :last-child { margin-bottom:0; }

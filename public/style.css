@@ -325,7 +325,7 @@ footer { background: var(--green); color: var(--paper); }
 .celebrations .annual-summary { flex: 1; margin-top: 8px; }
 .celebrations a { align-self: flex-start; }
 .event-stories > h2 { margin-bottom: 8px; }
-.event-stories > .annual-intro { margin: 14px 0 28px; color: var(--muted); }
+.event-stories > .annual-intro { margin: 14px 0 28px; }
 .events-directory-layout:not(:has(.event-stories)) { grid-template-columns: 1fr; }
 .celebrations article, .event-stories { overflow-wrap: anywhere; min-width: 0; }
 .event-stories article {
@@ -341,7 +341,12 @@ footer { background: var(--green); color: var(--paper); }
   border-radius: 9px;
 }
 .event-stories h3 { color: var(--red); }
-.event-stories article p { margin: 12px 0 0; line-height: 1.7; }
+.events-directory :where(.post-list, .event-stories) p {
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.65;
+  margin-block: 1em;
+}
 .event-stories article a { color: var(--red); text-underline-offset: 3px; }
 .event-stories article > :last-child { margin-bottom: 0; }
 @media (max-width: 980px) {

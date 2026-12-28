@@ -60,11 +60,11 @@ function card(post, full, standalone=false) {
   if (full && !event) {
     return `<article id="${id}" data-path="${path}">
       <div class="story-lead">
-        ${image}
+        ${standalone ? '' : image}
         <div>
           <time datetime="${date.toISOString()}">${label}</time>
           ${headline}
-          <p>${renderInline(post.summary)}</p>
+          <p>${standalone ? image : ''}${renderInline(post.summary)}</p>
         </div>
       </div>
       <div class="post-body">${markdown.render(remaining)}</div>${media}

@@ -3,6 +3,8 @@ import {paragraphAlignment} from './paragraph-alignment.mjs';
 
 export const markdown = new MarkdownIt({ breaks: true }).disable('image').use(paragraphAlignment);
 export function renderInline(value) {
+  // Multipart form submissions use CRLF even when the editor emits LF.
+  value=value.replace(/\r\n?/g,'\n');
   if (!/(?:^|\n\n)\{justify\}(?:\s|$)/.test(value)) return markdown.renderInline(value);
   return value.split(/\n{2,}/).map(part=>{
     const aligned=/^\{justify\}(?: |$)/.test(part);

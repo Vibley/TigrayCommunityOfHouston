@@ -50,14 +50,11 @@ function card(post, full, standalone=false) {
   const title=escape(post.title);
   const headline=`<${heading}>${full && !standalone ? `<a href="${path}">${title}</a>` : title}</${heading}>`;
   const media=full ? mediaMarkup(post.video_id,post.facebook_url,post.facebook_label,post.kind) : '';
-  let remaining;
-  if (full) {
+  if (full && !event) {
     const summary = post.summary.trim();
     const body = post.body.trim();
     const first = body.split(/\r?\n\s*\r?\n/, 1)[0];
-    remaining = first.trim() === summary ? body.slice(first.length).trimStart() : body;
-  }
-  if (full && !event) {
+    const remaining = first.trim() === summary ? body.slice(first.length).trimStart() : body;
     return `<article id="${id}" data-path="${path}">
       <div class="story-lead">
         ${standalone ? '' : image}
@@ -70,15 +67,17 @@ function card(post, full, standalone=false) {
       <div class="post-body">${markdown.render(remaining)}</div>${media}
     </article>`;
   }
-  const detail = full ? '<div class="post-body">' + markdown.render(remaining) + '</div>'
-    : '<a class="text-link preview-link" href="' + path + '">' +
+  const eventBody = full ? post.body?.trim() : '';
+  const summaryHtml = eventBody ? '' : `<p>${renderInline(post.summary)}</p>`;
+  const detail = eventBody ? '<div class="post-body">' + markdown.render(eventBody) + '</div>'
+    : full ? '' : '<a class="text-link preview-link" href="' + path + '">' +
       (event ? 'View details' : 'Read more') + ' →</a>';
   const leftFlyer = image && full && event && post.photo_position === 'left';
   return `<article id="${id}" data-path="${path}">${image}${leftFlyer ? '<div class="event-copy">' : ''}
     <time datetime="${date.toISOString()}">${label}${event ? ' CT' : ''}</time>
     ${headline}
     ${event ? '<strong>' + escape(post.location) + '</strong>' : ''}
-    <p>${renderInline(post.summary)}</p>${detail}${media}${leftFlyer ? '</div>' : ''}</article>`;
+    ${summaryHtml}${detail}${media}${leftFlyer ? '</div>' : ''}</article>`;
 }
 
 import {markdown,renderInline} from './post-markdown.mjs';
